@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';base-uri 'none';form-action 'none';style-src 'unsafe-inline';script-src 'unsafe-inline'">
+<title>约时投票 · DAYMARK</title><style>:root{--ink:#183337;--teal:#076555;--mint:#167b66;--mid:#506968;--line:#d8e3dd;--page:#f4f7f4;--wash:#e5f4ed;--warm:#995312;--paper:#fff;--bad:#9c3624}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.6 system-ui,"Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums}
+main{margin:auto;width:min(1140px,93%);padding-bottom:24px}
+h1,h2,h3,p{margin:0;overflow-wrap:anywhere}
+h1{font-size:clamp(28px,4vw,36px);line-height:1.3;letter-spacing:-.7px}
+h2{font-size:18px;line-height:1.5}h3{font-size:16px}
+p,.muted,small,footer{font-size:14px;color:var(--mid);overflow-wrap:anywhere}
+button,input,select,textarea{font:inherit;font-size:14px;min-width:0;max-width:100%;border:1px solid #c5d5cd;border-radius:9px;background:white;color:inherit;padding:9px 12px}
+input,textarea,select{width:100%}textarea{display:block;resize:vertical;line-height:1.55}
+button,select,input[type=checkbox]{cursor:pointer}
+button{font-weight:580;white-space:nowrap}
+button:hover:enabled{background:#f4faf7;border-color:#9abcae}
+button.primary{background:var(--teal);color:white;border-color:var(--teal);padding:10px 17px}
+button.primary:hover:enabled{background:#054d41}
+button.link{padding:4px 3px;border:0;background:none;color:var(--teal)}
+button.link:hover:enabled{text-decoration:underline;background:none}
+button:disabled{opacity:.5;cursor:default}
+button.danger{color:var(--bad)}
+:focus-visible{outline:3px solid #5db39a;outline-offset:2px}
+header,.row,.between,.brand,.pickSet,.actions,.voteRow,.tag{display:flex;align-items:center;gap:10px}
+header,.between{justify-content:space-between}
+header{border-bottom:1px solid #d0dcd5;padding:16px 0}
+.brand{font-weight:780;letter-spacing:2px}
+.brand .logo{width:35px;height:35px}
+.brand small{letter-spacing:0;color:var(--mid);font-weight:520;margin-left:4px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:17px;min-width:0;padding:20px 22px;box-shadow:0 2px 4px #14393003}
+.tag{display:inline-flex;font-size:13px;font-weight:570;background:var(--wash);color:#0a6553;padding:3px 9px;border-radius:7px;flex:none}
+.tag.gold,.maybe{color:#855111;background:#fff1d3}
+.tag.grey{color:#56696b;background:#edf1ef}
+.message{padding:10px 13px;border-radius:10px;background:#e3f3ec;color:#105848;font-size:14px;white-space:pre-line;overflow-wrap:anywhere}
+.message.bad{background:#ffeedf;color:#8b361c}
+.field{display:grid;gap:5px;font-size:14px;min-width:0}
+.fields{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.voteRow{justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.voteRow strong{display:block;font-size:15px}
+.voteRow p{font-size:13px}
+.pickSet{gap:5px}
+.pickSet button{padding:7px 10px;font-size:14px;font-weight:500}
+.pickSet button[aria-pressed=true]{font-weight:700;border-color:currentColor}
+.yes,.pickSet .yesChoice[aria-pressed=true]{background:#daf3e7;color:#07634c}
+.pickSet .maybeChoice[aria-pressed=true]{background:#fff0cf;color:#89510b}
+.no,.pickSet .noChoice[aria-pressed=true]{background:#f3e9e6;color:#944b39}
+.actions{flex-wrap:wrap;justify-content:flex-end}
+footer{padding:15px 2px}
+@media(max-width:600px){.brand{letter-spacing:1px;font-size:14px;gap:7px}.brand .logo{width:31px;height:31px}header{padding:12px 0}.panel{padding:15px}.fields{grid-template-columns:minmax(0,1fr)}.pickSet{width:100%}.pickSet button{flex:1}.row,.actions{gap:7px}button.primary,button{padding:8px 11px}}
+.hero{margin:24px 0 21px;flex-wrap:wrap;gap:14px}
+.kicker{font-size:13px;font-weight:600;color:var(--mid);letter-spacing:.4px;margin-bottom:7px}
+#meta{margin-top:6px}
+#status{margin-bottom:15px}
+.workspace{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(340px,1fr);gap:17px;align-items:start}
+.side{display:grid;gap:14px;min-width:0}
+.boardHead label{font-size:14px;white-space:nowrap;color:var(--mid)}
+#region{width:210px;padding:6px 9px}
+#headnote{margin:5px 0 16px}
+#options{display:grid;gap:10px;max-height:680px;overflow:auto}
+.item{padding:14px 16px;border-radius:12px;background:#fcfdfc;border:1px solid #dfe7e2}
+.item.best{background:#f2faf6;border-color:#9ecab8}
+.item.expired{background:#f5f5f5}
+.itemTop{align-items:flex-start}
+.timeInfo{flex:1;min-width:0}
+.letter{flex:none;display:grid;place-items:center;width:34px;height:34px;background:#e9efed;border-radius:10px;font-size:16px;font-weight:700;color:#3e5e58}
+.best .letter{color:white;background:var(--teal)}
+.when{display:flex;align-items:center;gap:4px 9px;flex-wrap:wrap;font-weight:640}
+.when strong{font-size:16px}
+.when .tag{font-size:12px;padding:1px 7px}
+.timeInfo p{font-size:13px;margin-top:3px}
+.item .link{font-size:13px;padding:4px 1px}
+.meter{height:10px;display:flex;gap:2px;overflow:hidden;border-radius:6px;background:#e6ece9;margin:12px 0 8px}
+.meter i{display:block}.meter .yes{background:#15846c}.meter .maybe{background:#edbc60}.meter .no{background:#c0a49c}
+.numbers{display:flex;gap:6px 19px;flex-wrap:wrap;font-size:13px;color:var(--mid)}
+.numbers span{display:flex;align-items:center;gap:5px}
+.numbers span:before{content:"";width:8px;height:8px;border-radius:3px;background:#15846c}
+.numbers span:nth-child(2):before{background:#edbc60}.numbers span:nth-child(3):before{background:#c0a49c}
+.numbers b{font-weight:650;color:var(--ink);font-size:14px}
+.legend{font-size:13px;color:var(--mid);margin-top:14px}
+.send{background:#e2f2eb;border-color:#c9e4d9}
+.send p{margin:9px 0 14px;color:#345e54}
+.send .options{display:flex;gap:8px;flex-wrap:wrap}
+.send .options button{flex:auto}
+.collect p{margin:6px 0 12px}
+.collect textarea{margin:0 0 10px;font-size:14px;font-family:ui-monospace,Consolas,monospace;background:#fbfcfb;min-height:112px}
+#feed{margin-bottom:10px}
+.sheet{margin-top:16px}
+#stats{font-size:14px;color:var(--teal);font-weight:550}
+#table{overflow:auto;max-height:450px;margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{text-align:center;padding:9px 12px;border-bottom:1px solid #e3ebe6;white-space:nowrap}
+th{background:#edf3ef;color:#455e5b;font-weight:550;position:sticky;top:0;z-index:1}
+td:first-child,th:first-child{text-align:left;font-weight:600;white-space:normal;overflow-wrap:anywhere;min-width:94px;max-width:170px}
+td:last-child,th:last-child{text-align:right}
+td .pill,.previewMark{display:inline-block;width:56px;font-weight:550;border-radius:6px;font-size:13px;padding:2px 6px}
+td button.link{font-size:13px;padding:1px 5px}
+td button+button{margin-left:8px}
+#footnote{font-size:13px;margin-top:12px}
+dialog{padding:22px;border:0;border-radius:17px;color:var(--ink);width:min(590px,94vw);max-height:91vh;box-shadow:0 20px 100px #172d3344}
+dialog::backdrop{background:#1634327a}
+#inside{margin-top:14px;display:grid;gap:13px}
+#inside>*{min-width:0}
+#inside .message,#inside p,#inside summary{font-size:14px}
+#inside .check{display:flex;gap:7px;align-items:center;font-size:14px}
+#inside input[type=checkbox]{flex:none;width:17px;height:17px;accent-color:var(--teal)}
+#error{margin-top:14px}
+details{padding:10px 12px;background:#f0f7f3;border-radius:10px}
+summary{color:var(--teal);cursor:pointer;font-weight:550}
+details textarea{margin:9px 0}
+#timeRows{display:grid;gap:7px}
+#timeRows .row{gap:7px}
+#timeRows .letter{width:29px;height:29px;font-size:14px}
+#timeRows input{padding:7px 9px;flex:1}
+#timeRows input[type=date]{flex:1.35}
+#timeRows .link{min-width:32px}
+.list{display:grid;max-height:340px;overflow:auto}
+.confirmRow{padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.confirmRow strong{display:block;overflow-wrap:anywhere}
+.confirmRow p{font-size:13px}
+.confirmRow .tag{font-size:12px}
+@media(max-width:950px){.workspace{grid-template-columns:minmax(0,1fr) minmax(300px,.78fr);gap:12px}.panel{padding:15px}.item{padding:12px}.itemTop{flex-wrap:wrap;gap:6px 9px}.itemTop button{margin-left:auto}.timeInfo{flex-basis:73%}.boardHead{flex-wrap:wrap}#region{width:160px}.send .options button{padding:8px}}
+@media(max-width:780px){.workspace{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:1fr 1.2fr}.timeInfo{flex-basis:55%}.hero{margin:17px 0}#options{max-height:none}header{flex-wrap:wrap}.sheet{margin-top:12px}}
+@media(max-width:600px){.side{grid-template-columns:minmax(0,1fr);gap:12px}nav.row{width:100%;justify-content:space-between}#region{width:137px}.itemTop{align-items:flex-start;gap:7px}.letter{width:28px;height:28px;font-size:14px}.when strong{font-size:15px}.timeInfo{flex:1}.numbers{gap:5px 11px}td,th{padding:8px 6px}.hero{margin:14px 0}.sheet .between{flex-wrap:wrap}dialog{padding:16px}#timeRows .row{gap:4px}#timeRows input{padding:6px 2px;font-size:13px}.brand small{font-size:13px}.item .link{font-size:13px}.timeInfo p,.legend{font-size:13px}#inside .actions{gap:6px}.fields{gap:7px}#stats{font-size:13px}}
+@media(max-width:780px){
+ #table table,#table tbody{display:block;width:100%}
+ #table thead{display:none}
+ #table tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 4px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+ #table td{display:flex;align-items:center;gap:5px;border:0;padding:0;min-width:0;max-width:none}
+ #table td:first-child{grid-column:1/3;grid-row:1}
+ #table td:last-child{grid-column:3;grid-row:1;justify-content:flex-end;gap:5px}
+ #table td .pill{width:auto;padding:2px 9px}
+ #table td[data-title]::before{content:attr(data-title);font-weight:650;font-size:13px;color:var(--mid)}
+ #table td .link{padding:1px 0;margin:0}
+ #table{max-height:560px}
+}
+@media(max-width:600px){
+ .item .period{display:block}
+ .boardHead label{gap:5px}
+ #region{width:155px;font-size:13px}
+ .itemTop .timeInfo{min-width:122px}
+ .item .letter{height:29px}
+ .item .when{align-items:flex-start}
+ .numbers{gap:5px 9px}
+}
+@media(max-width:355px){
+ .boardHead label{width:100%}
+ #region{flex:1}
+ #table td:last-child{grid-column:2/4}
+ #table td:first-child{grid-column:1}
+}</style></head><body>
+<main>
+<header><div class="brand"><svg class="logo" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#086556"/><path d="M9 11h12M9 18h18M9 25h9" fill="none" stroke="#b6efda" stroke-width="3.6" stroke-linecap="round"/><circle cx="26" cy="11" r="2.6" fill="#ffda90"/></svg>DAYMARK <small>约时投票</small></div>
+<nav class="row"><button class="link" id="help">使用说明</button><button id="open">打开进度</button><button class="primary" id="new">＋ 新建投票</button></nav>
+<input id="progressFile" type="file" accept=".json" hidden></header>
+<section class="hero between"><div><div class="row kicker"><span id="example" class="tag gold">示例投票</span><span id="id"></span></div>
+<h1 id="title"></h1><p id="meta"></p></div>
+<div class="actions"><button id="clone">复制为新投票</button><button id="save">保存进度</button></div></section>
+<div class="message" role="status" hidden id="status"></div>
+<div class="workspace">
+<section class="panel main">
+<div class="between boardHead"><h2>候选时间</h2><label class="row">对照<select id="region" aria-label="对照时区"></select></label></div>
+<p id="headnote"></p>
+<div id="options"></div>
+<div class="legend"><span>先看不行的人数，再看能到的人数。并列时保留全部推荐。</span></div>
+</section>
+<aside class="side">
+<section class="panel send">
+<h2>收集选择</h2>
+<p>可用群聊文字，也可下载独立填写页。对方无需账号，按自己的时区核对即可。</p>
+<div class="options"><button id="invite" class="primary">生成群聊文案</button><button id="slip">下载填写页</button></div>
+</section>
+<section class="panel collect">
+<div class="between"><h2>录入回复</h2><button id="manual" class="link">手动填票</button></div>
+<p id="instructions"></p>
+<textarea id="paste" rows="4" maxlength="20000" aria-label="粘贴回复" spellcheck="false"></textarea>
+<div id="feed" class="message" role="alert" hidden></div>
+<div class="between"><button class="link" id="readText">导入文本</button><button id="preview" class="primary">预览录入</button></div>
+<input type="file" multiple accept=".txt" id="textFiles" hidden>
+</section>
+</aside></div>
+<section class="panel sheet">
+<div class="between"><h2>回复明细</h2><span id="stats"></span></div>
+<div id="table"></div>
+<p id="footnote"></p>
+</section>
+<footer>数据只留在本页。关闭或刷新前请保存进度，进度文件包含所有称呼和选择，请自行保管。没有自动发送或同步。</footer>
+<dialog id="dialog" aria-labelledby="dTitle"><div class="between"><h2 id="dTitle"></h2><button id="close" class="link">关闭</button></div>
+<div id="inside"></div><div class="message" role="alert" id="error" hidden></div></dialog>
+</main>
+<script>'use strict';
+const MIN=60000,DAY=86400000,ZONE=480*MIN;
+const fail=why=>{throw Error(why);};
+const iso=t=>new Date(t).toISOString(),pad=n=>String(n).padStart(2,'0');
+const day=t=>iso(t+ZONE).slice(0,10),time=t=>iso(t+ZONE).slice(11,16);
+const mark=i=>'ABCDEFGH'[i],names={'1':'可以','?':'待定','0':'不行'},symbols=['1','?','0'],tone={'1':'yes','?':'maybe','0':'no'};
+const weekday=t=>'周'+'日一二三四五六'[new Date(t+ZONE).getUTCDay()];
+const span=(a,b)=>day(a)+' '+weekday(a)+' '+time(a)+' – '+(day(a)===day(b)?'':day(b)+' ')+time(b);
+function localText(a,b,zone){
+  const z=zoneName(zone),aOff=offsetAt(a,z),bOff=offsetAt(b,z);
+  const aTime=a+aOff-ZONE,bTime=b+bOff-ZONE;
+  return span(aTime,bTime)+' · '+offsetLabel(aOff)+(aOff===bOff?'':' → '+offsetLabel(bOff));
+}
+function clean(value,label,max){
+  if(typeof value!=='string'||/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff]/u.test(value))fail(label+' 含有无法使用的字符');
+  const v=value.trim().replace(/\s+/gu,' ');
+  if(!v||v.length>max)fail('请填写 1 至 '+max+' 个字符的'+label);
+  return v;
+}
+function validName(value){
+  const name=clean(value,'称呼',24);
+  if(name==='你的称呼')fail('请将示例中的「你的称呼」换为实际昵称');
+  return name;
+}
+function replyCode(p,name,votes){
+  const who=validName(name);
+  if(typeof votes!=='string'||votes.length!==p.times.length||!/^[10?]+$/.test(votes))fail('请为每个时间选择一项');
+  return p.id+' '+who+' '+votes;
+}
+const $=id=>document.getElementById(id);
+function node(tag,text='',cls=''){
+  const e=document.createElement(tag);if(cls)e.className=cls;
+  if(text!=='')e.textContent=text;return e;
+}
+const button=(label,run,cls='')=>{const b=node('button',label,cls);b.type='button';b.onclick=run;return b;};
+function box(cls,...items){const d=node('div','',cls);d.append(...items);return d;}
+function showText(el,s='',bad=false){el.hidden=!s;el.textContent=s;el.classList.toggle('bad',bad);}
+async function copyArea(area,state){
+  area.focus();area.select();
+  try{await navigator.clipboard.writeText(area.value);showText(state,'已复制，尚未发送。');}
+  catch{area.focus();area.select();showText(state,'已选中文字，请使用系统复制。');}
+}
+const BEIJING='UTC+08:00';
+const aliases=new Map(Object.entries({
+  'UTC':'UTC','ETC/UTC':'UTC','GMT':'UTC','ETC/GMT':'UTC','Z':'UTC',
+  'UTC+08:00':BEIJING,'CHINA STANDARD TIME':'Asia/Shanghai',
+  'EASTERN STANDARD TIME':'America/New_York','PACIFIC STANDARD TIME':'America/Los_Angeles',
+  'CENTRAL STANDARD TIME':'America/Chicago','MOUNTAIN STANDARD TIME':'America/Denver',
+  'GMT STANDARD TIME':'Europe/London','W. EUROPE STANDARD TIME':'Europe/Berlin',
+  'TOKYO STANDARD TIME':'Asia/Tokyo','INDIA STANDARD TIME':'Asia/Kolkata',
+  'AUS EASTERN STANDARD TIME':'Australia/Sydney','NEW ZEALAND STANDARD TIME':'Pacific/Auckland',
+  'SINGAPORE STANDARD TIME':'Asia/Singapore'
+}));
+const formatters=new Map(),canonical=new Map();
+function zoneName(raw){
+  const input=String(raw||'').trim();
+  if(!input)return BEIJING;
+  const id=aliases.get(input.toUpperCase())||input;
+  if(id==='UTC'||id===BEIJING)return id;
+  if(canonical.has(id))return canonical.get(id);
+  if(id.length>100||!/^[a-z0-9_+-]+(?:\/[a-z0-9_+-]+){1,3}$/i.test(id))
+    fail('无法确认时区「'+input.slice(0,60)+'」，请改用标准地区名称或 UTC');
+  let f;
+  try{
+    f=new Intl.DateTimeFormat('en-GB-u-ca-gregory-nu-latn',{timeZone:id,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+  }catch{fail('本浏览器无法识别时区「'+input.slice(0,60)+'」，请先转为 UTC');}
+  const key=f.resolvedOptions().timeZone;
+  if(formatters.size>100){formatters.clear();canonical.clear();}
+  canonical.set(id,key);formatters.set(key,f);
+  return key;
+}
+// Display an instant in the requested region without using the computer's default zone.
+function offsetAt(ms,zone){
+  if(zone===BEIJING)return ZONE;
+  if(zone==='UTC')return 0;
+  if(!formatters.has(zone))zoneName(zone);
+  const fmt=formatters.get(zone);
+  if(!fmt)fail('时区未初始化，请检查日历');
+  const fields=Object.create(null);
+  for(const part of fmt.formatToParts(ms))if(part.type!=='literal')fields[part.type]=+part.value;
+  return Date.UTC(fields.year,fields.month-1,fields.day,fields.hour%24,fields.minute,fields.second)-Math.floor(ms/1000)*1000;
+}
+function offsetLabel(n){
+  const a=Math.abs(n);
+  return 'UTC'+(n<0?'-':'+')+pad(Math.floor(a/(60*MIN)))+':'+pad(Math.floor(a/MIN)%60)+(a%MIN?':'+pad(Math.floor(a/1000)%60):'');
+}
+
+const cities=new Map([
+  [BEIJING,'北京'],['UTC','协调世界时'],['America/New_York','纽约'],['America/Los_Angeles','洛杉矶'],
+  ['America/Chicago','芝加哥'],['America/Denver','丹佛'],['America/Toronto','多伦多'],['America/Vancouver','温哥华'],
+  ['America/Sao_Paulo','圣保罗'],['Europe/London','伦敦'],['Europe/Paris','巴黎'],['Europe/Berlin','柏林'],
+  ['Europe/Zurich','苏黎世'],['Europe/Moscow','莫斯科'],['Asia/Tokyo','东京'],['Asia/Seoul','首尔'],
+  ['Asia/Hong_Kong','香港'],['Asia/Singapore','新加坡'],['Asia/Bangkok','曼谷'],['Asia/Dubai','迪拜'],
+  ['Asia/Kolkata','新德里'],['Asia/Kathmandu','加德满都'],['Australia/Sydney','悉尼'],
+  ['Australia/Lord_Howe','豪勋爵岛'],['Pacific/Auckland','奥克兰'],['Pacific/Honolulu','檀香山'],
+  ['Asia/Shanghai','上海'],['Asia/Taipei','台北']
+]);
+function zoneCaption(key){
+  return cities.get(key)||({'Asia/Katmandu':'加德满都','Asia/Calcutta':'新德里'})[key]||key;
+}
+
+function populateZones(select,initial,compare=false){
+  if(compare)select.add(new Option('活动当地时间','source'));
+  const group=node('optgroup');group.label='常用地区';
+  for(const [name,label] of cities){
+    if(compare&&name===BEIJING)continue;
+    try{zoneName(name);}catch{continue;}
+    group.append(new Option(label+' · '+name,name));
+  }
+  select.append(group);
+  if(typeof Intl.supportedValuesOf==='function'){
+    const other=node('optgroup');other.label='更多地区';
+    for(const key of Intl.supportedValuesOf('timeZone')){
+      if(key.includes('/')&&!cities.has(key)&&!['Asia/Calcutta','Asia/Katmandu'].includes(key))other.append(new Option(key,key));
+    }
+    select.append(other);
+  }
+  select.value=initial;
+}
+
+const icalText = s=>s.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g,'').replace(/\\/g,'\\\\').replace(/\r\n?|\n/g,'\\n').replace(/[,;]/g,c=>'\\'+c);
+const icalTime = ms => new Date(ms).toISOString().slice(0,19).replace(/[-:]/g,'')+'Z';
+function fold(line) {
+  const enc = new TextEncoder();
+  let out='',n=0;
+  for (const ch of line) {
+    const bytes=enc.encode(ch).length;
+    if (n+bytes>75) {out+='\r\n '; n=1;}
+    out+=ch; n+=bytes;
+  }
+  return out;
+}
+
+function beijing(d,hm){
+  if(!/^20\d\d-\d\d-\d\d$/.test(d)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(hm))fail('请填写完整的北京时间，年份限 2000 至 2099');
+  const ms=Date.parse(d+'T'+hm+':00+08:00');
+  if(!Number.isFinite(ms)||day(ms)!==d||time(ms)!==hm)fail('日期不存在，请核对');
+  return ms;
+}
+function checkTimes(times,duration,now=0){
+  if(!Array.isArray(times)||times.length<1||times.length>8)fail('请填写 1 到 8 个时间');
+  if(!Number.isInteger(duration)||duration<5||duration>720)fail('时长须为 5 到 720 分钟的整数');
+  for(const t of times){
+    if(!Number.isSafeInteger(t)||t%MIN!==0||t<946656000000||t>=4102416000000)fail('起始时间超出可用范围');
+    if(t<=now)fail('候选时间已过，请改为未来的时间');
+  }
+  if(new Set(times).size!==times.length)fail('候选时间重复，请核对');
+}
+const randomID=()=>'MV-'+Array.from(crypto.getRandomValues(new Uint8Array(4)),n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();
+function makePoll(title,times,duration,expected=0,now=Date.now()){
+  checkTimes(times,duration,now);
+  if(!Number.isInteger(expected)||expected<0||expected>100)fail('预期人数请填写 0 至 100 的整数，0 表示不限');
+  return {format:'Daymark-MeetVote-1',id:randomID(),title:clean(title,'主题',60),duration,expected,times:[...times],votes:[]};
+}
+function parsePlan(text){
+  if(typeof text!=='string'||text.length>15000)fail('请粘贴一份不超过 15000 字的邀约');
+  const lines=text.normalize('NFKC').split(/\r\n?|\n/).map(x=>x.trim()).filter(x=>x.startsWith('方案'));
+  if(!lines.length)fail('没有找到「方案 1 北京 …」行，请粘贴共同空档的邀约文案');
+  const starts=[];let length;
+  for(const line of lines){
+    const m=line.match(/^方案\s*(\d+)\s+北京\s+(\d{4}-\d\d-\d\d)\s+(周[一二三四五六日])\s+(\d\d:\d\d)\s*[-–—至]\s*(?:(\d{4}-\d\d-\d\d)\s+)?(\d\d:\d\d)$/);
+    if(!m||+m[1]!==starts.length+1)fail('请检查方案编号和北京时间，按原文连续粘贴');
+    const start=beijing(m[2],m[4]),end=beijing(m[5]||m[2],m[6]);
+    if(weekday(start)!==m[3])fail('日期与星期不一致，请核对原文');
+    const diff=(end-start)/MIN;
+    if(length!=null&&diff!==length)fail('同一份投票的约见时长须一致');
+    starts.push(start);length=diff;
+  }
+  checkTimes(starts,length);
+  return {times:starts,duration:length};
+}
+const keyOf=s=>s.normalize('NFKC').trim().replace(/\s+/gu,' ').toLowerCase();
+function preview(p,raw){
+  if(typeof raw!=='string'||raw.length>20000)fail('一次最多粘贴 20000 个字符');
+  const lines=raw.split(/\r\n?|\n/).map(l=>l.trim()).filter(Boolean);
+  if(!lines.length||lines.length>100)fail('请粘贴 1 至 100 行回复');
+  const existing=new Map(p.votes.map(r=>[keyOf(r.name),r]));
+  const batch=new Map();
+  for(const [i,s] of lines.entries()){
+    try{
+      const m=s.match(/^(MV-[0-9a-f]{8})\s+(.+?)\s+([10?可待否１０？]+)$/iu);
+      if(!m)fail('格式应为「编号 称呼 选择」，如 '+p.id+' 小周 '+'1'.repeat(p.times.length));
+      if(m[1].toUpperCase()!==p.id)fail('编号不属于这场投票');
+      const name=validName(m[2]),code=m[3].normalize('NFKC').replaceAll('可','1').replaceAll('待','?').replaceAll('否','0');
+      if(code.length!==p.times.length)fail('选择数量不对，需要 '+p.times.length+' 位');
+      const key=keyOf(name),prior=existing.get(key),seen=batch.get(key);
+      if(seen){
+        if(seen.code!==code)fail('本批有同名且不同的选择，请先分开或改称呼');
+        continue;
+      }
+      const kind=!prior?'new':prior.code===code?'same':'change';
+      batch.set(key,{name:prior?.name||name,code,kind,old:prior?.code||''});
+    }catch(e){fail('第 '+(i+1)+' 行 · '+e.message);}
+  }
+  if(p.votes.length+[...batch.values()].filter(x=>x.kind==='new').length>100)fail('一场最多收录 100 人');
+  return [...batch.values()];
+}
+function applyRows(p,rows,overwrite=false){
+  if(!overwrite&&rows.some(r=>r.kind==='change'))fail('请先核对同名回复，再确认更新');
+  const next=new Map(p.votes.map(v=>[keyOf(v.name),v]));
+  for(const {name,code} of rows)next.set(keyOf(name),{name,code});
+  return {...p,votes:[...next.values()]};
+}
+function keys(o,fields){return !!o&&!Array.isArray(o)&&typeof o==='object'&&Object.keys(o).sort().join('|')===fields;}
+function restore(raw){
+  if(typeof raw!=='string'||raw.length>65536)fail('进度文件过大');
+  let p;
+  try{p=JSON.parse(raw.replace(/^\ufeff/,''));}catch{fail('请打开「约时投票」保存的 JSON 进度文件');}
+  if(!keys(p,'duration|expected|format|id|times|title|votes')||p.format!=='Daymark-MeetVote-1'||typeof p.id!=='string'||!/^MV-[A-F0-9]{8}$/.test(p.id)||!Array.isArray(p.votes)||p.votes.length>100)fail('无法识别这份投票进度');
+  const next=makePoll(p.title,p.times,p.duration,p.expected,0);next.id=p.id;
+  const known=new Set();
+  for(const v of p.votes){
+    if(!keys(v,'code|name'))fail('回复数据不完整');
+    const name=validName(v.name),k=keyOf(name);
+    if(known.has(k))fail('存档中出现重复称呼，请检查原文件');
+    replyCode(p,name,v.code);known.add(k);next.votes.push({name,code:v.code});
+  }
+  return next;
+}
+const shareView=p=>({title:p.title,id:p.id,times:[...p.times],duration:p.duration});
+function inviteText(p){
+  const lines=['【'+p.title+'】约 '+p.duration+' 分钟，以下均为北京时间。'];
+  p.times.forEach((a,i)=>lines.push(mark(i)+'　'+span(a,a+p.duration*MIN)));
+  const choices='1?0'.repeat(3).slice(0,p.times.length);
+  lines.push('','按 '+p.times.map((_,i)=>mark(i)).join('、')+' 的顺序回复。1 可以，? 待定，0 不行。','复制下面一行，改成你的称呼和选择。',p.id+' 你的称呼 '+choices);
+  return lines.join('\n');
+}
+function score(p,now=Date.now()){
+  const rows=p.times.map((a,i)=>{
+    const counts={'1':0,'?':0,'0':0};
+    for(const v of p.votes)counts[v.code[i]]++;
+    return {i,a,counts,expired:a<=now,best:false};
+  });
+  const sorted=rows.filter(x=>!x.expired&&x.counts['1']>0).sort((x,y)=>x.counts['0']-y.counts['0']||y.counts['1']-x.counts['1']);
+  for(const r of sorted)r.best=r.counts['0']===sorted[0].counts['0']&&r.counts['1']===sorted[0].counts['1'];
+  return rows;
+}
+function calendar(p,i,now=Date.now()){
+  const t=p.times[i];
+  if(!Number.isInteger(i)||!Number.isFinite(t)||t<=now)fail('请选择尚未开始的时间');
+  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Daymark//MeetVote 1.0//ZH','CALSCALE:GREGORIAN',
+    'BEGIN:VEVENT','UID:'+p.id+'-'+t+'@meetvote.local','DTSTAMP:'+icalTime(now),
+    'DTSTART:'+icalTime(t),'DTEND:'+icalTime(t+p.duration*MIN),'STATUS:TENTATIVE','SUMMARY:'+icalText(p.title),
+    'END:VEVENT','END:VCALENDAR',''];
+  return lines.map(fold).join('\r\n');
+}
+function chooser(p,container,region,old='',onChange=()=>{}){
+  const answers=Array.from(p.times,(_,i)=>old[i]||'');
+  const labels=[];
+  for(const [i,t] of p.times.entries()){
+    const info=node('p');labels.push(info);
+    const main=node('strong',mark(i)+'　'+span(t,t+p.duration*MIN));
+    const choices=box('pickSet');choices.setAttribute('role','group');choices.setAttribute('aria-label','方案 '+mark(i));
+    for(const sym of symbols){
+      const b=button(names[sym],()=>{
+        answers[i]=sym;
+        for(const c of choices.children)c.setAttribute('aria-pressed',String(c===b));
+        onChange();
+      },tone[sym]+'Choice');
+      b.setAttribute('aria-pressed',String(answers[i]===sym));
+      choices.append(b);
+    }
+    container.append(box('voteRow',box('',main,info),choices));
+  }
+  function refresh(){
+    const z=region.value;
+    for(const [i,t] of p.times.entries()){
+      const expired=t<=Date.now();
+      labels[i].textContent=(expired?'已开始 · ':'')+(z===BEIJING?'北京时间':zoneCaption(z)+' '+localText(t,t+p.duration*MIN,z));
+    }
+  }
+  region.onchange=refresh;refresh();
+  return ()=>answers.join('');
+}
+function chooseRegion(el,auto=false){
+  let z=BEIJING;
+  if(auto){
+    try{
+      z=Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if(['Asia/Shanghai','Asia/Hong_Kong','Asia/Taipei'].includes(z))z=BEIJING;
+    }catch{}
+  }
+  populateZones(el,z);
+  if(!el.value)el.value=BEIJING;
+}
+const slipBefore="\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\u003chead>\n\u003cmeta charset=\"utf-8\">\u003cmeta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n\u003cmeta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none';base-uri 'none';form-action 'none';style-src 'unsafe-inline';script-src 'unsafe-inline'\">\n\u003ctitle>填写时间 · DAYMARK\u003c/title>\u003cstyle>:root{--ink:#183337;--teal:#076555;--mint:#167b66;--mid:#506968;--line:#d8e3dd;--page:#f4f7f4;--wash:#e5f4ed;--warm:#995312;--paper:#fff;--bad:#9c3624}\n*{box-sizing:border-box}\n[hidden]{display:none!important}\nbody{margin:0;background:var(--page);color:var(--ink);font:16px/1.6 system-ui,\"Microsoft Yahei\",sans-serif;font-variant-numeric:tabular-nums}\nmain{margin:auto;width:min(1140px,93%);padding-bottom:24px}\nh1,h2,h3,p{margin:0;overflow-wrap:anywhere}\nh1{font-size:clamp(28px,4vw,36px);line-height:1.3;letter-spacing:-.7px}\nh2{font-size:18px;line-height:1.5}h3{font-size:16px}\np,.muted,small,footer{font-size:14px;color:var(--mid);overflow-wrap:anywhere}\nbutton,input,select,textarea{font:inherit;font-size:14px;min-width:0;max-width:100%;border:1px solid #c5d5cd;border-radius:9px;background:white;color:inherit;padding:9px 12px}\ninput,textarea,select{width:100%}textarea{display:block;resize:vertical;line-height:1.55}\nbutton,select,input[type=checkbox]{cursor:pointer}\nbutton{font-weight:580;white-space:nowrap}\nbutton:hover:enabled{background:#f4faf7;border-color:#9abcae}\nbutton.primary{background:var(--teal);color:white;border-color:var(--teal);padding:10px 17px}\nbutton.primary:hover:enabled{background:#054d41}\nbutton.link{padding:4px 3px;border:0;background:none;color:var(--teal)}\nbutton.link:hover:enabled{text-decoration:underline;background:none}\nbutton:disabled{opacity:.5;cursor:default}\nbutton.danger{color:var(--bad)}\n:focus-visible{outline:3px solid #5db39a;outline-offset:2px}\nheader,.row,.between,.brand,.pickSet,.actions,.voteRow,.tag{display:flex;align-items:center;gap:10px}\nheader,.between{justify-content:space-between}\nheader{border-bottom:1px solid #d0dcd5;padding:16px 0}\n.brand{font-weight:780;letter-spacing:2px}\n.brand .logo{width:35px;height:35px}\n.brand small{letter-spacing:0;color:var(--mid);font-weight:520;margin-left:4px}\n.panel{background:var(--paper);border:1px solid var(--line);border-radius:17px;min-width:0;padding:20px 22px;box-shadow:0 2px 4px #14393003}\n.tag{display:inline-flex;font-size:13px;font-weight:570;background:var(--wash);color:#0a6553;padding:3px 9px;border-radius:7px;flex:none}\n.tag.gold,.maybe{color:#855111;background:#fff1d3}\n.tag.grey{color:#56696b;background:#edf1ef}\n.message{padding:10px 13px;border-radius:10px;background:#e3f3ec;color:#105848;font-size:14px;white-space:pre-line;overflow-wrap:anywhere}\n.message.bad{background:#ffeedf;color:#8b361c}\n.field{display:grid;gap:5px;font-size:14px;min-width:0}\n.fields{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}\n.voteRow{justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}\n.voteRow strong{display:block;font-size:15px}\n.voteRow p{font-size:13px}\n.pickSet{gap:5px}\n.pickSet button{padding:7px 10px;font-size:14px;font-weight:500}\n.pickSet button[aria-pressed=true]{font-weight:700;border-color:currentColor}\n.yes,.pickSet .yesChoice[aria-pressed=true]{background:#daf3e7;color:#07634c}\n.pickSet .maybeChoice[aria-pressed=true]{background:#fff0cf;color:#89510b}\n.no,.pickSet .noChoice[aria-pressed=true]{background:#f3e9e6;color:#944b39}\n.actions{flex-wrap:wrap;justify-content:flex-end}\nfooter{padding:15px 2px}\n@media(max-width:600px){.brand{letter-spacing:1px;font-size:14px;gap:7px}.brand .logo{width:31px;height:31px}header{padding:12px 0}.panel{padding:15px}.fields{grid-template-columns:minmax(0,1fr)}.pickSet{width:100%}.pickSet button{flex:1}.row,.actions{gap:7px}button.primary,button{padding:8px 11px}}\nmain{max-width:720px}\n#reply{margin-top:22px}\n#reply h1{font-size:26px}\n#caption{margin:5px 0 16px}\n.fields{margin-bottom:14px}\n#generate{margin-top:18px;width:100%}\n#response,#note{margin-top:14px}\n#response .actions{margin-top:9px}\n#choices .voteRow{gap:10px}\u003c/style>\u003c/head>\u003cbody>\n\u003cmain>\n\u003cheader>\u003cdiv class=\"brand\">DAYMARK \u003csmall>时间回执\u003c/small>\u003c/div>\u003cspan class=\"tag\">本地填写\u003c/span>\u003c/header>\n\u003csection id=\"reply\" class=\"panel\">\n\u003ch1 id=\"topic\">\u003c/h1>\u003cp id=\"caption\">\u003c/p>\n\u003cdiv class=\"fields\">\u003clabel class=\"field\">你的称呼\u003cinput maxlength=\"24\" id=\"nickname\" placeholder=\"例如 小周\" autocomplete=\"off\">\u003c/label>\n\u003clabel class=\"field\">对照时区\u003cselect id=\"region\">\u003c/select>\u003c/label>\u003c/div>\n\u003cp>主行是北京时间。请为每个选项点一次。\u003c/p>\n\u003cdiv id=\"choices\">\u003c/div>\n\u003cbutton id=\"generate\" class=\"primary\">生成一行回复\u003c/button>\n\u003cdiv class=\"message\" id=\"note\" role=\"status\" hidden>\u003c/div>\n\u003cdiv id=\"response\" hidden>\u003clabel class=\"field\">把下面这行文字回复给发起人\u003ctextarea rows=\"2\" id=\"line\" readonly>\u003c/textarea>\u003c/label>\n\u003cdiv class=\"actions\">\u003cbutton id=\"copy\">复制回复\u003c/button>\u003cbutton id=\"textfile\">保存为文本\u003c/button>\u003c/div>\u003c/div>\n\u003c/section>\n\u003cfooter>这份回执只生成投票编号、称呼和选择。关闭后不保存，也不会自动发送。1 表示可以，? 表示待定，0 表示不行。\u003c/footer>\n\u003c/main>\n\u003cscript>'use strict';\nconst MIN=60000,DAY=86400000,ZONE=480*MIN;\nconst fail=why=>{throw Error(why);};\nconst iso=t=>new Date(t).toISOString(),pad=n=>String(n).padStart(2,'0');\nconst day=t=>iso(t+ZONE).slice(0,10),time=t=>iso(t+ZONE).slice(11,16);\nconst mark=i=>'ABCDEFGH'[i],names={'1':'可以','?':'待定','0':'不行'},symbols=['1','?','0'],tone={'1':'yes','?':'maybe','0':'no'};\nconst weekday=t=>'周'+'日一二三四五六'[new Date(t+ZONE).getUTCDay()];\nconst span=(a,b)=>day(a)+' '+weekday(a)+' '+time(a)+' – '+(day(a)===day(b)?'':day(b)+' ')+time(b);\nfunction localText(a,b,zone){\n  const z=zoneName(zone),aOff=offsetAt(a,z),bOff=offsetAt(b,z);\n  const aTime=a+aOff-ZONE,bTime=b+bOff-ZONE;\n  return span(aTime,bTime)+' · '+offsetLabel(aOff)+(aOff===bOff?'':' → '+offsetLabel(bOff));\n}\nfunction clean(value,label,max){\n  if(typeof value!=='string'||/[\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]/u.test(value))fail(label+' 含有无法使用的字符');\n  const v=value.trim().replace(/\\s+/gu,' ');\n  if(!v||v.length>max)fail('请填写 1 至 '+max+' 个字符的'+label);\n  return v;\n}\nfunction validName(value){\n  const name=clean(value,'称呼',24);\n  if(name==='你的称呼')fail('请将示例中的「你的称呼」换为实际昵称');\n  return name;\n}\nfunction replyCode(p,name,votes){\n  const who=validName(name);\n  if(typeof votes!=='string'||votes.length!==p.times.length||!/^[10?]+$/.test(votes))fail('请为每个时间选择一项');\n  return p.id+' '+who+' '+votes;\n}\nconst $=id=>document.getElementById(id);\nfunction node(tag,text='',cls=''){\n  const e=document.createElement(tag);if(cls)e.className=cls;\n  if(text!=='')e.textContent=text;return e;\n}\nconst button=(label,run,cls='')=>{const b=node('button',label,cls);b.type='button';b.onclick=run;return b;};\nfunction box(cls,...items){const d=node('div','',cls);d.append(...items);return d;}\nfunction showText(el,s='',bad=false){el.hidden=!s;el.textContent=s;el.classList.toggle('bad',bad);}\nasync function copyArea(area,state){\n  area.focus();area.select();\n  try{await navigator.clipboard.writeText(area.value);showText(state,'已复制，尚未发送。');}\n  catch{area.focus();area.select();showText(state,'已选中文字，请使用系统复制。');}\n}\nconst BEIJING='UTC+08:00';\nconst aliases=new Map(Object.entries({\n  'UTC':'UTC','ETC/UTC':'UTC','GMT':'UTC','ETC/GMT':'UTC','Z':'UTC',\n  'UTC+08:00':BEIJING,'CHINA STANDARD TIME':'Asia/Shanghai',\n  'EASTERN STANDARD TIME':'America/New_York','PACIFIC STANDARD TIME':'America/Los_Angeles',\n  'CENTRAL STANDARD TIME':'America/Chicago','MOUNTAIN STANDARD TIME':'America/Denver',\n  'GMT STANDARD TIME':'Europe/London','W. EUROPE STANDARD TIME':'Europe/Berlin',\n  'TOKYO STANDARD TIME':'Asia/Tokyo','INDIA STANDARD TIME':'Asia/Kolkata',\n  'AUS EASTERN STANDARD TIME':'Australia/Sydney','NEW ZEALAND STANDARD TIME':'Pacific/Auckland',\n  'SINGAPORE STANDARD TIME':'Asia/Singapore'\n}));\nconst formatters=new Map(),canonical=new Map();\nfunction zoneName(raw){\n  const input=String(raw||'').trim();\n  if(!input)return BEIJING;\n  const id=aliases.get(input.toUpperCase())||input;\n  if(id==='UTC'||id===BEIJING)return id;\n  if(canonical.has(id))return canonical.get(id);\n  if(id.length>100||!/^[a-z0-9_+-]+(?:\\/[a-z0-9_+-]+){1,3}$/i.test(id))\n    fail('无法确认时区「'+input.slice(0,60)+'」，请改用标准地区名称或 UTC');\n  let f;\n  try{\n    f=new Intl.DateTimeFormat('en-GB-u-ca-gregory-nu-latn',{timeZone:id,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});\n  }catch{fail('本浏览器无法识别时区「'+input.slice(0,60)+'」，请先转为 UTC');}\n  const key=f.resolvedOptions().timeZone;\n  if(formatters.size>100){formatters.clear();canonical.clear();}\n  canonical.set(id,key);formatters.set(key,f);\n  return key;\n}\n// Display an instant in the requested region without using the computer's default zone.\nfunction offsetAt(ms,zone){\n  if(zone===BEIJING)return ZONE;\n  if(zone==='UTC')return 0;\n  if(!formatters.has(zone))zoneName(zone);\n  const fmt=formatters.get(zone);\n  if(!fmt)fail('时区未初始化，请检查日历');\n  const fields=Object.create(null);\n  for(const part of fmt.formatToParts(ms))if(part.type!=='literal')fields[part.type]=+part.value;\n  return Date.UTC(fields.year,fields.month-1,fields.day,fields.hour%24,fields.minute,fields.second)-Math.floor(ms/1000)*1000;\n}\nfunction offsetLabel(n){\n  const a=Math.abs(n);\n  return 'UTC'+(n\u003c0?'-':'+')+pad(Math.floor(a/(60*MIN)))+':'+pad(Math.floor(a/MIN)%60)+(a%MIN?':'+pad(Math.floor(a/1000)%60):'');\n}\n\nconst cities=new Map([\n  [BEIJING,'北京'],['UTC','协调世界时'],['America/New_York','纽约'],['America/Los_Angeles','洛杉矶'],\n  ['America/Chicago','芝加哥'],['America/Denver','丹佛'],['America/Toronto','多伦多'],['America/Vancouver','温哥华'],\n  ['America/Sao_Paulo','圣保罗'],['Europe/London','伦敦'],['Europe/Paris','巴黎'],['Europe/Berlin','柏林'],\n  ['Europe/Zurich','苏黎世'],['Europe/Moscow','莫斯科'],['Asia/Tokyo','东京'],['Asia/Seoul','首尔'],\n  ['Asia/Hong_Kong','香港'],['Asia/Singapore','新加坡'],['Asia/Bangkok','曼谷'],['Asia/Dubai','迪拜'],\n  ['Asia/Kolkata','新德里'],['Asia/Kathmandu','加德满都'],['Australia/Sydney','悉尼'],\n  ['Australia/Lord_Howe','豪勋爵岛'],['Pacific/Auckland','奥克兰'],['Pacific/Honolulu','檀香山'],\n  ['Asia/Shanghai','上海'],['Asia/Taipei','台北']\n]);\nfunction zoneCaption(key){\n  return cities.get(key)||({'Asia/Katmandu':'加德满都','Asia/Calcutta':'新德里'})[key]||key;\n}\n\nfunction populateZones(select,initial,compare=false){\n  if(compare)select.add(new Option('活动当地时间','source'));\n  const group=node('optgroup');group.label='常用地区';\n  for(const [name,label] of cities){\n    if(compare&&name===BEIJING)continue;\n    try{zoneName(name);}catch{continue;}\n    group.append(new Option(label+' · '+name,name));\n  }\n  select.append(group);\n  if(typeof Intl.supportedValuesOf==='function'){\n    const other=node('optgroup');other.label='更多地区';\n    for(const key of Intl.supportedValuesOf('timeZone')){\n      if(key.includes('/')&&!cities.has(key)&&!['Asia/Calcutta','Asia/Katmandu'].includes(key))other.append(new Option(key,key));\n    }\n    select.append(other);\n  }\n  select.value=initial;\n}\n\nfunction chooser(p,container,region,old='',onChange=()=>{}){\n  const answers=Array.from(p.times,(_,i)=>old[i]||'');\n  const labels=[];\n  for(const [i,t] of p.times.entries()){\n    const info=node('p');labels.push(info);\n    const main=node('strong',mark(i)+'　'+span(t,t+p.duration*MIN));\n    const choices=box('pickSet');choices.setAttribute('role','group');choices.setAttribute('aria-label','方案 '+mark(i));\n    for(const sym of symbols){\n      const b=button(names[sym],()=>{\n        answers[i]=sym;\n        for(const c of choices.children)c.setAttribute('aria-pressed',String(c===b));\n        onChange();\n      },tone[sym]+'Choice');\n      b.setAttribute('aria-pressed',String(answers[i]===sym));\n      choices.append(b);\n    }\n    container.append(box('voteRow',box('',main,info),choices));\n  }\n  function refresh(){\n    const z=region.value;\n    for(const [i,t] of p.times.entries()){\n      const expired=t\u003c=Date.now();\n      labels[i].textContent=(expired?'已开始 · ':'')+(z===BEIJING?'北京时间':zoneCaption(z)+' '+localText(t,t+p.duration*MIN,z));\n    }\n  }\n  region.onchange=refresh;refresh();\n  return ()=>answers.join('');\n}\nfunction chooseRegion(el,auto=false){\n  let z=BEIJING;\n  if(auto){\n    try{\n      z=Intl.DateTimeFormat().resolvedOptions().timeZone;\n      if(['Asia/Shanghai','Asia/Hong_Kong','Asia/Taipei'].includes(z))z=BEIJING;\n    }catch{}\n  }\n  populateZones(el,z);\n  if(!el.value)el.value=BEIJING;\n}\nconst poll=",slipAfter=";\n$('topic').textContent=poll.title;\n$('caption').textContent=poll.duration+' 分钟 · '+poll.id;\nchooseRegion($('region'),true);\nfunction invalidate(){\n  $('response').hidden=true;$('note').hidden=true;$('line').value='';\n}\n$('nickname').oninput=invalidate;\nconst readAnswers=chooser(poll,$('choices'),$('region'),'',invalidate);\n$('generate').onclick=()=>{\n  invalidate();\n  try{\n    $('line').value=replyCode(poll,$('nickname').value,readAnswers());\n    $('response').hidden=false;$('line').focus();$('line').select();\n  }catch(e){showText($('note'),e.message,true);}\n};\n$('copy').onclick=()=>copyArea($('line'),$('note'));\n$('textfile').onclick=()=>{\n  const a=node('a');a.href=URL.createObjectURL(new Blob([$('line').value+'\\r\\n'],{type:'text/plain;charset=utf-8'}));\n  a.download='回复-'+poll.id+'.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);\n};\u003c/script>\n\u003c/body>\u003c/html>";
+let poll,demo=true,dirty=false;
+function note(text='',bad=false){showText($('status'),text,bad);}
+function error(text=''){showText($('error'),text,true);}
+function dialog(title,...items){
+  $('dTitle').textContent=title;$('inside').replaceChildren(...items);error();
+  if(!$('dialog').open)$('dialog').showModal();$('dialog').scrollTop=0;
+}
+function close(){$('dialog').close();}
+$('close').onclick=close;
+const tag=(text,kind='')=>node('span',text,'tag '+kind);
+const field=(s,el)=>{const l=node('label',s,'field');l.append(el);return l;};
+const input=(type,value,id='')=>{const e=node('input');e.type=type;e.value=value;if(id)e.id=id;return e;};
+const message=(s)=>node('p',s);
+const act=(label,fn,id,css='primary')=>{const b=button(label,fn,css);b.id=id;return b;};
+function save(name,body,type){
+  const el=node('a');
+  el.href=URL.createObjectURL(new Blob([body],{type:type+';charset=utf-8'}));
+  el.download=name;document.body.append(el);el.click();el.remove();
+  setTimeout(()=>URL.revokeObjectURL(el.href),10000);
+}
+function example(){
+  const now=Date.now(),mid=Math.floor((now+ZONE)/DAY)*DAY-ZONE;
+  const sat=mid+(7-(new Date(mid+ZONE).getUTCDay()+1)%7)*DAY;
+  const p=makePoll('周末读书会',[sat+600*MIN,sat+900*MIN,sat+DAY+1200*MIN],60,6);
+  p.votes=[{name:'小林',code:'110'},{name:'安安',code:'?11'},{name:'小夏',code:'010'},{name:'小周',code:'1?1'}];
+  return p;
+}
+function loadPoll(next,isExample=false,unsaved=false){
+  poll=next;demo=isExample;dirty=unsaved;$('paste').value='';$('feed').hidden=true;note();draw();
+}
+function draw(){
+  $('example').hidden=!demo;$('id').textContent=poll.id;
+  $('title').textContent=poll.title;
+  const n=poll.votes.length,e=poll.expected;
+  $('meta').textContent=poll.duration+' 分钟　·　'+poll.times.length+' 个候选时间　·　'+n+' 人已回复'+(e?'，预计 '+e+' 人':'');
+  $('save').textContent=dirty?'保存进度 *':'保存进度';
+  $('instructions').textContent='每人一行，依次填编号、称呼和选择。1 可以，? 待定，0 不行。';
+  $('paste').placeholder=poll.id+' 小杨 '+'1?0'.repeat(3).slice(0,poll.times.length)+'\n'+poll.id+' 小吴 '+'1'.repeat(poll.times.length);
+  const results=score(poll);
+  const top=results.filter(x=>x.best);
+  const sub=top.length?'按当前回复推荐 '+top.map(r=>mark(r.i)).join('、')+'。':results.every(x=>x.expired)?'候选时间均已开始，可复制为新投票。':n?'暂无人明确选择可以的未来时段。':'录入回复后，这里会比较各方案。';
+  $('headnote').textContent='主行是北京时间。'+sub;
+  $('options').replaceChildren();
+  for(const r of results){
+    const {i,a,counts,best,expired}=r,b=a+poll.duration*MIN;
+    const item=node('div','','item'+(best?' best':'')+(expired?' expired':''));
+    const number=node('span',mark(i),'letter');
+    const dateLabel=node('strong',day(a)+' '+weekday(a)+' ');
+    dateLabel.append(node('span',time(a)+' – '+(day(a)===day(b)?'':day(b)+' ')+time(b),'period'));
+    const when=box('when',dateLabel);
+    if(expired)when.append(tag('已开始','grey'));
+    else if(best)when.append(tag(top.length>1?'并列推荐':'推荐'));
+    const info=box('timeInfo',when),z=$('region').value;
+    if(z!==BEIJING)info.append(message(zoneCaption(z)+' · '+localText(a,b,z)));
+    const reserve=button('存日历',()=>exportMeeting(i),'link');
+    reserve.disabled=expired;reserve.setAttribute('aria-label','方案 '+mark(i)+' 存日历');
+    item.append(box('row itemTop',number,info,reserve));
+    const meter=box('meter'),numbers=box('numbers');meter.setAttribute('aria-hidden','true');
+    for(const key of symbols){
+      if(counts[key]){const bar=node('i','',tone[key]);bar.style.flex=String(counts[key]);meter.append(bar);}
+      const text=node('span',names[key]);text.append(node('b',counts[key]));numbers.append(text);
+    }
+    item.append(meter,numbers);$('options').append(item);
+  }
+  $('stats').textContent=e&&e>n?'还差 '+(e-n)+' 人回复':n+' 条有效回复';
+  const table=node('table'),tr=node('tr'),head=node('thead'),body=node('tbody');
+  for(const text of ['称呼',...poll.times.map((_,i)=>mark(i)),'操作'])tr.append(node('th',text));
+  head.append(tr);table.append(head,body);
+  for(const r of poll.votes){
+    const row=node('tr');row.append(node('td',r.name));
+    for(const [i,sym] of [...r.code].entries()){const cell=node('td');cell.dataset.title=mark(i);cell.append(node('span',names[sym],'pill '+tone[sym]));row.append(cell);}
+    const ops=node('td');
+    ops.append(button('改票',()=>manual(r),'link'),button('移除',()=>removeVote(r),'link danger'));
+    row.append(ops);body.append(row);
+  }
+  $('table').replaceChildren(n?table:message('暂时没有回复。先生成群聊文案，或手动填票试一试。'));
+  $('footnote').textContent='同名只计一次。待定和未回复都不算可以，推荐结果只供协商。';
+}
+$('region').onchange=draw;
+function saveProgress(){
+  save('投票进度-'+poll.id+'.json',JSON.stringify(poll,null,2),'application/json');
+  dirty=false;$('save').textContent='保存进度';note('已生成进度文件，包含称呼与选择。可用「打开进度」继续统计。');
+}
+$('save').onclick=saveProgress;
+function protect(){
+  const check=input('checkbox','');
+  const wrap=box('','');
+  if(dirty){
+    const l=node('label','', 'check');l.append(check,node('span','已保留需要的进度，同意切换本页投票'));
+    wrap.append(box('between',message('当前投票尚未保存。'),button('先保存',saveProgress,'link')),l);
+  }else wrap.hidden=true;
+  return {wrap,allow:()=>{if(dirty&&!check.checked)fail('先保存当前进度，或勾选确认切换。');}};
+}
+function create(clone=false){
+  const start=Math.floor((Date.now()+ZONE)/DAY)*DAY-ZONE+DAY+19*60*MIN;
+  const title=input('text',clone?poll.title:'','subject');title.maxLength=60;title.placeholder='例如 项目讨论';
+  const len=input('number',clone?poll.duration:60,'length');len.min=5;len.max=720;
+  const expected=input('number',clone?poll.expected:0,'expected');expected.min=0;expected.max=100;
+  const list=box('');list.id='timeRows';
+  const check=protect();
+  const add=act('＋ 添加时间',()=>{
+    const prior=list.lastElementChild;
+    try{const ins=prior.querySelectorAll('input');addRow(beijing(ins[0].value,ins[1].value)+DAY);}
+    catch{addRow(start+DAY*list.children.length);}
+  },'addTime','link');
+  function adjust(){
+    for(const [i,r] of [...list.children].entries()){
+      r.firstElementChild.textContent=mark(i);r.lastElementChild.disabled=list.children.length<=1;
+      for(const f of r.querySelectorAll('input'))f.setAttribute('aria-label',mark(i)+(f.type==='date'?' 日期':' 时间'));
+    }
+    add.disabled=list.children.length>=8;
+  }
+  function addRow(t){
+    const d=input('date',day(t)),h=input('time',time(t));
+    d.min='2000-01-01';d.max='2099-12-31';
+    const r=box('row',node('span','','letter'),d,h,button('移除',()=>{r.remove();adjust();},'link'));
+    list.append(r);adjust();
+  }
+  for(const t of clone?poll.times:[start,start+DAY])addRow(t);
+  const details=node('details'),source=node('textarea');source.rows=5;source.id='source';
+  source.placeholder='粘贴「共同空档」生成的邀约文案，包含方案和北京时间。';
+  source.maxLength=15000;
+  details.append(node('summary','从「共同空档」粘贴候选时间'),source,act('读取到下方，替换当前草稿时间',()=>{
+    try{
+      const parsed=parsePlan(source.value);
+      list.replaceChildren();for(const t of parsed.times)addRow(t);
+      len.value=parsed.duration;details.open=false;error();
+    }catch(e){error(e.message);}
+  },'parse','link'));
+  const submit=act('创建投票',()=>{
+    try{
+      const times=[...list.children].map(r=>{const [d,h]=r.querySelectorAll('input');return beijing(d.value,h.value);});
+      const next=makePoll(title.value,times,+len.value,+expected.value);
+      check.allow();loadPoll(next,false,true);close();noticeNew();
+    }catch(e){error(e.message);}
+  },'create');
+  dialog(clone?'复制为新投票':'新建投票',message('创建后时间顺序固定。修改时间请复制为新投票，原编号和回复不会沿用。'),
+    field('主题',title),details,box('fields',field('时长（分钟）',len),field('预计回复人数（0 表示不限）',expected)),
+    box('between',node('h3','候选时间 · 北京'),add),list,check.wrap,box('actions',button('取消',close),submit));
+}
+function noticeNew(){note('新投票已创建。可生成群聊文案或填写页。关闭前请保存进度，以便稍后接收回复。');}
+$('new').onclick=()=>create(false);$('clone').onclick=()=>create(true);
+$('open').onclick=()=>$('progressFile').click();
+async function fileText(f,max){
+  if(!f||f.size>max)fail('文件过大，请检查文件是否选对');
+  try{return new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());}
+  catch{fail('请用 UTF-8 编码保存文件');}
+}
+$('progressFile').onchange=async()=>{
+  const f=$('progressFile').files[0];$('progressFile').value='';if(!f)return;
+  try{
+    const next=restore(await fileText(f,65536)),check=protect();
+    if($('dialog').open)fail('请先关闭当前窗口，再打开进度');
+    dialog('打开投票进度',node('strong',next.title),message(next.id+' · '+next.times.length+' 个时间，'+next.votes.length+' 人已回复。'),check.wrap,
+      box('actions',button('取消',close),act('打开',()=>{try{check.allow();loadPoll(next);close();note('已打开进度文件。');}catch(e){error(e.message);}},'load')));
+  }catch(e){note(e.message+'。原投票保持不变。',true);}
+};
+function stillFuture(){
+  if(poll.times.some(t=>t<=Date.now())){draw();note('已有候选时间开始。请复制为新投票，调整或移除过期时间。',true);return false;}
+  return true;
+}
+function downloadSlip(){
+  if(!stillFuture())return;
+  const data=JSON.stringify(shareView(poll)).replaceAll('<','\\u003c').replaceAll('>','\\u003e').replaceAll('&','\\u0026');
+  save('填写时间-'+poll.id+'.html',slipBefore+data+slipAfter,'text/html');
+  note('已生成可独立打开的填写页，只含主题、编号、候选时间和时长。没有发送任何文件。');
+}
+$('slip').onclick=downloadSlip;
+$('invite').onclick=()=>{
+  if(!stillFuture())return;
+  const draft=node('textarea');draft.id='draft';draft.readOnly=true;draft.rows=Math.min(14,poll.times.length+6);
+  draft.value=inviteText(poll);
+  dialog('群聊邀约',message('对方只需改动最后一行，回复时保留编号。已有投票和姓名不会写入文案。'),
+    field('文案预览',draft),box('actions',button('保存文案',()=>save('约时间-'+poll.id+'.txt',draft.value,'text/plain')),act('复制文案',()=>copyArea(draft,$('error')),'copyDraft')));
+};
+function accepted(next,text){
+  poll=next;dirty=true;draw();close();note(text+'。关闭前请保存进度。');
+}
+function confirmRows(raw,fromPaste){
+  const rows=preview(poll,raw);
+  const changes=rows.filter(x=>x.kind==='change').length,fresh=rows.filter(x=>x.kind==='new').length;
+  const list=box('list');
+  const describe=code=>Array.from(code,(s,i)=>mark(i)+' '+names[s]).join('　');
+  for(const r of rows){
+    const info=box('',node('strong',r.name));
+    if(r.kind==='change')info.append(message('原选择　'+describe(r.old)));
+    info.append(message((r.kind==='change'?'新选择　':'')+describe(r.code)));
+    list.append(box('between confirmRow',info,tag({new:'新增',change:'改票',same:'已收录'}[r.kind],{new:'',change:'gold',same:'grey'}[r.kind])));
+  }
+  const ok=input('checkbox','','replace'),agree=node('label','','check');agree.append(ok,node('span','已核对同名回复，同意更新上述选择'));agree.hidden=!changes;
+  const commit=act('确认录入',()=>{
+    try{
+      const next=applyRows(poll,rows,ok.checked);
+      if(fromPaste)$('paste').value='';
+      accepted(next,'已新增 '+fresh+' 人，更新 '+changes+' 人');
+    }catch(e){error(e.message);}
+  },'commit');
+  commit.disabled=!fresh&&!changes;
+  dialog('核对回复',message('相同称呼只收录一次。同名的不同参与人，请先用不同称呼区分。'),list,agree,box('actions',button('返回',close),commit));
+}
+$('paste').oninput=()=>showText($('feed'));
+$('preview').onclick=()=>{
+  try{showText($('feed'));confirmRows($('paste').value,true);}
+  catch(e){showText($('feed'),e.message+'。整批尚未录入。',true);}
+};
+$('readText').onclick=()=>$('textFiles').click();
+$('textFiles').onchange=async()=>{
+  const files=[...$('textFiles').files];$('textFiles').value='';if(!files.length)return;
+  const current=poll;
+  try{
+    if(files.length>100||files.reduce((a,b)=>a+b.size,0)>65536)fail('每批最多读取 100 份回执，总计 64 KB');
+    const lines=await Promise.all(files.map(f=>fileText(f,65536)));
+    if(poll!==current)fail('投票已发生变化，请重新导入');
+    const raw=[$('paste').value,...lines].map(s=>s.trim()).filter(Boolean).join('\n');
+    if(raw.length>20000)fail('回复过长，请分批录入');
+    $('paste').value=raw;showText($('feed'),'文本已放入上方，请预览后录入。');
+  }catch(e){showText($('feed'),e.message,true);}
+};
+function manual(old=null){
+  const name=input('text',old?.name||'','voter');name.maxLength=24;name.placeholder='称呼或昵称';name.readOnly=!!old;
+  const region=node('select');chooseRegion(region);region.value=$('region').value;
+  const list=node('div'),read=chooser(poll,list,region,old?.code);
+  const review=act('预览录入',()=>{
+    try{confirmRows(replyCode(poll,name.value,read()),false);}
+    catch(e){error(e.message);}
+  },'checkManual');
+  dialog(old?'修改选择':'手动填票',box('fields',field('称呼',name),field('对照时区',region)),message('主行是北京时间。请为每一项选择是否方便。'),list,box('actions',review));
+}
+$('manual').onclick=()=>manual();
+function removeVote(v){
+  dialog('移除回复',message('从本页移除「'+v.name+'」的回复？已保存的进度文件保持不变。'),
+    box('actions',button('取消',close),act('确认移除',()=>accepted({...poll,votes:poll.votes.filter(x=>x!==v)},'已从本页移除回复'),'remove','danger')));
+}
+function exportMeeting(i){
+  const t=poll.times[i],r=score(poll)[i];
+  if(r.expired){draw();note('该时间已开始，不能导出。',true);return;}
+  const saveFile=act('下载 .ics',()=>{
+    try{
+      save('约见-'+poll.id+'-'+mark(i)+'.ics',calendar(poll,i),'text/calendar');
+      close();note('已生成待确认日程。没有写入日历或发送邀请。');
+    }catch(e){error(e.message);}
+  },'saveEvent');
+  dialog('保存待确认日程',node('strong',poll.title),message(mark(i)+'　北京 '+span(t,t+poll.duration*MIN)),
+    message(r.counts['1']+' 人可以，'+r.counts['?']+' 人待定，'+r.counts['0']+' 人不行。请与参与人确认最终时间。'),
+    message('日历只包含这一个时段和主题，无参会人、投票明细或提醒。'),box('actions',saveFile));
+}
+$('help').onclick=()=>dialog('约时投票怎么用',
+  node('h3','新建一场投票'),message('手动填入 1 到 8 个北京时间，或粘贴「共同空档」的邀约文案。每场投票都有自己的编号。时间需要改动时请复制为新投票。'),
+  node('h3','选择一种收集方式'),message('在群聊里使用邀约文案，对方照样回复一行文字即可。也可以下载填写页，由对方用浏览器打开文件，生成一行回复或 .txt 文件。只打开可信来源的网页文件。'),
+  node('h3','核对并统计'),message('一行一人，按候选顺序用 1、?、0 表示可以、待定、不行，也可写成可、待、否。粘贴后先预览。一次最多 100 人，编号只用于区分投票，无法验证身份。'),
+  message('仅推荐有明确赞成票且未开始的时间。优先选择不行人数最少的，再选可以人数最多的。未回复者不计入三类。切换对照时区不会改动实际时间。'),
+  node('h3','保存自己的进度'),message('请自己保管 JSON 进度文件，下次打开本工具后点「打开进度」。它含有全部回复，不能当作填写页发给对方。'));
+chooseRegion($('region'));loadPoll(example(),true);</script>
+</body></html>

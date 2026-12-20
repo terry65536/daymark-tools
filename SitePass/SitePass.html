@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>自选签到 · 本地脚本生成器</title>
+<style>
+:root{--fg:#132f37;--sub:#547078;--line:#d4ded9;--green:#086856;--paper:#f4f5f0}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{color:var(--fg);background:var(--paper);font:15px/1.7 system-ui,"Microsoft YaHei",sans-serif;margin:0}
+main{width:min(1060px,92%);margin:auto;padding:0 0 28px}
+header,.brand,.row,.pair,.identity,.tools,.summary{display:flex;align-items:center;gap:10px}
+.pair,header,.summary{justify-content:space-between}
+header{padding:21px 0;border-bottom:1px solid #cfdad3;color:var(--sub);font-size:13px}
+.brand{font:700 16px system-ui;letter-spacing:2px;color:var(--fg)}
+.logo{background:var(--green);display:grid;place-items:center;width:35px;height:35px;border-radius:10px;color:white}
+svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;width:24px;height:24px}
+.dot{display:inline-block;border-radius:50%;width:8px;height:8px;background:#139572}
+.hero{padding:26px 0 22px}
+h1,h2,p{margin:0}h1{font-size:clamp(32px,5vw,42px);letter-spacing:-1.5px;line-height:1.33}
+.hero p{color:var(--sub);margin-top:7px}
+h2{font-size:19px;letter-spacing:-.4px}
+.grid{display:grid;grid-template-columns:1.14fr 1fr;gap:18px;align-items:start}
+section.card,details.info{background:white;border:1px solid var(--line);padding:23px;border-radius:17px;box-shadow:0 2px 0 #23332c05;min-width:0}
+label{font-size:14px;display:block;font-weight:600;margin:13px 0 6px}
+input,select,textarea,button{max-width:100%;font:inherit;color:inherit;background:white;border:1px solid #c1d2cd;border-radius:9px;padding:10px 12px;min-width:0}
+input,select,textarea{width:100%}input::placeholder{color:#77898d}
+input:focus,select:focus,textarea:focus,button:focus-visible,summary:focus-visible{outline:2px solid #1b8f80;outline-offset:2px}
+button,summary,select{cursor:pointer}
+button{font-size:14px;font-weight:600;padding:8px 15px}
+button.primary{background:var(--green);border-color:var(--green);color:white}
+button:hover{filter:brightness(.94)}
+button.wide{width:100%;padding:11px 10px;font-size:16px;margin-top:17px}
+small,.hint{color:var(--sub);font-size:13px}.hint{margin-top:8px}
+.tag{background:#e1f3eb;color:#12664f;border-radius:6px;padding:3px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+#fail{margin-top:12px;background:#fff0de;color:#86421a;padding:11px;border-radius:9px}
+#ready{margin-top:14px;padding:14px;background:#eff6f1;border-radius:12px;overflow-wrap:anywhere}
+#domain{display:block;line-height:1.4;color:#0d5f4c}
+.tools{margin:11px 0;flex-wrap:wrap}.tools button{flex:1;white-space:nowrap}
+#code{display:block;font:12px/1.55 Consolas,monospace;resize:vertical;height:152px;margin-top:10px}
+summary{font-weight:600;color:var(--green)}
+#source summary{font-size:13px}
+#fixture{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;padding:21px 10px;margin:14px 0 10px;background:#f0f4f1;border:1px dashed #b9c9bf;border-radius:12px}
+.fake{background:white;cursor:default;pointer-events:auto;border-radius:24px;padding:8px 25px;min-width:100px;color:var(--green)}
+.captcha{border-radius:8px;background:#ffecd3;color:#954311;font-size:13px;padding:5px 12px}
+#counter{font-weight:700;color:#176357;font-size:14px;white-space:nowrap}
+#outcome{margin:15px 0 3px;min-height:50px;color:#344e55;line-height:1.7}
+#again{background:none;border:0;color:var(--sub);padding:8px 6px}
+.cta{margin-top:15px;flex-wrap:wrap}.cta .row{gap:7px}
+.next{margin-top:17px;background:#e5eee7;border:1px solid #d6e5dc;border-radius:15px;padding:19px 23px}
+.next h2{font-size:17px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:10px}
+.step{display:flex;gap:10px;align-items:flex-start}
+.step b{border-radius:50%;background:white;color:var(--green);font:600 14px/26px system-ui;width:26px;text-align:center;flex:none}
+.step p{font-size:14px}
+details.info{margin:17px 0 12px;padding:14px 20px;border-radius:12px}
+details.info p{font-size:14px;margin:9px 0;color:#3c555c}
+footer{font-size:13px;color:var(--sub);padding:2px}
+@media(max-width:800px){main{max-width:585px}.grid,.steps{grid-template-columns:1fr;gap:14px}.hero{padding:20px 0}.next,.card{padding:17px!important}.card .row{flex-wrap:wrap}label{margin-top:12px}header{padding:16px 0}}
+@media(max-width:430px){body{font-size:14px}.brand{font-size:14px;letter-spacing:1px}.logo{height:31px;width:31px}.identity{gap:6px}.cta .row{gap:3px}#test{padding:8px 10px}.summary{gap:5px}}
+</style>
+</head>
+<body><main>
+<header><div class="brand"><span class="logo"><svg viewBox="0 0 24 24"><path d="M4 6h10M4 12h5M4 18h4m4-4 3 3 6-9"/></svg></span> DAYMARK</div><div class="identity"><span class="dot"></span>本地生成 · 1.0</div></header>
+<div class="hero"><h1>自选签到</h1><p>给常去的小站做一个专用油猴脚本。先在本地预览，启用后仅在你打开指定页面时尝试签到。</p></div>
+<div class="grid">
+<section class="card">
+<div class="pair"><h2>生成本站脚本</h2><span class="tag">每站一个</span></div>
+<form id="maker" autocomplete="off" novalidate>
+<label for="address">签到按钮所在页的网址</label>
+<input id="address" type="url" spellcheck="false" placeholder="https://club.example.org/rewards" maxlength="920" required>
+<p class="hint">请使用固定的 HTTPS 地址。不要粘贴含临时登录信息的链接。生成器不会打开这个网址。</p>
+<label for="word">页面上的按钮文字</label>
+<select id="word"></select>
+<p class="hint">只支持文字完全一致、独立可见的按钮。若页面上是链接、图片或表单，请使用原站手动签到。</p>
+<button type="submit" id="make" class="primary wide">生成专用脚本</button>
+</form>
+<div role="alert" id="fail" hidden></div>
+<div id="ready" aria-live="polite" hidden>
+<strong id="domain"></strong>
+<p class="hint">域名用于限定脚本权限。具体网址保存为校验值，路径、参数或锚点改变后不会自动点击。</p>
+<div class="tools"><button class="primary" id="copy">复制脚本</button><button id="file">下载 .user.js</button></div>
+<details id="source"><summary>查看生成的源码</summary><textarea readonly id="code" aria-label="脚本源码" spellcheck="false"></textarea></details>
+</div>
+</section>
+<section class="card">
+<div class="pair"><h2>试试判断逻辑</h2><span class="tag">本地模拟</span></div>
+<label for="case">模拟场景</label>
+<select id="case">
+<option value="success">一个正常按钮，点击后显示已签到</option>
+<option value="silent">点击后没有明确回执</option>
+<option value="many">页面有两个签到按钮</option>
+<option value="captcha">页面要求验证码</option>
+<option value="guest">页面提示先登录</option>
+</select>
+<div id="fixture"></div>
+<div class="pair cta"><div class="row"><button id="test" class="primary">模拟访问</button><button id="again">重置</button></div><span id="counter"></span></div>
+<div id="outcome" aria-live="polite"></div>
+<p class="hint">这里用虚拟按钮模拟已启用的脚本。连续点两次「模拟访问」，可以检查同一天会不会重复点击。</p>
+</section>
+</div>
+<section class="next"><h2>首次安装和启用</h2><div class="steps">
+<div class="step"><b>1</b><p>复制脚本，在篡改猴里新建脚本，替换模板后保存。每个域名只保留一份，避免多个脚本同时签到。</p></div>
+<div class="step"><b>2</b><p>自行登录，打开原签到页。从扩展菜单选择「自选签到 · 预览与开关」，点「定位按钮」核对目标。</p></div>
+<div class="step"><b>3</b><p>重新打开菜单，确认目标无误后点「确认启用」。本次不会点击。下次在前台打开该页时生效，可随时从菜单停用。</p></div>
+</div></section>
+<details class="info"><summary>适用范围、每日次数和隐私</summary>
+<p><b>适用范围</b>　只用于明确允许自动签到的社区积分页面。仅识别顶层页面的 button 或带 button 角色的元素。目标须在屏幕内且没有被遮挡。验证、登录、考勤、课程、交易及确认弹窗均请手动处理。</p>
+<p><b>运行方式</b>　仅匹配指定 HTTPS 域名。加载该页后等待约 1.2 秒检查一次。慢加载、按钮换位置、单页应用切换地址都可能导致跳过。没有后台轮询，不会打开隐藏页面。打开设置会取消当前页尚未执行的自动操作。</p>
+<p><b>每日次数</b>　同一脚本在同一浏览器配置下，本站所有账号共用北京时间的每日记录。点击后最多再核对一次页面回执，未确认也不重试。仅记录脚本发起的点击，不能跨设备或跨脚本去重。手动核对以网站记录为准。</p>
+<p><b>权限</b>　脚本管理器仅保存按钮结构的校验值、当天日期及确认状态。不读取 Cookie 或密码，不发送额外网络请求。启用后按钮执行的是站点自身的操作。更改签到页时请先停用旧规则，再为新页面生成脚本。</p>
+</details>
+<footer>兼容现代桌面浏览器。保留原版「小站签到」对源论坛和古龙岛的支持，本工具避开这两个站点。</footer>
+</main>
+<script>
+'use strict';
+function makePolicy(root,word) {
+  const accepted=new Set(['签到','每日签到','立即签到','今日签到','点击签到','去签到','一键签到','签到领奖','签到领积分','签到有礼','签到领取','马上签到','簽到','每日簽到','立即簽到','今日簽到','點擊簽到','一鍵簽到']);
+  const success=/^(?:(?:今天|今日)?已(?:经|經)?(?:签到|簽到)|(?:签到|簽到)成功)[!！。✓✔✅]*$/;
+  const trim=s=>(s||'').normalize('NFKC').replace(/[\s\u200b\ufeff]/g,'');
+  const label=n=>trim(n.innerText);
+  const list='button,[role="button"]';
+  const risk=/(?:登录|登入|注册|注册账号|登錄|驗證|验证|同意|确认|取消|支付|购买|补签|付款|充值|兑换|授权|抽奖|考勤|上班|下班|打卡|考场|签到上课|签到考试|提交|签到记录|签到规则|sign.?in|login|payment|captcha|attendance|clock.?in|verify)/i;
+  function visible(node) {
+    if(!node?.isConnected||!node.getClientRects().length)return false;
+    if(node.checkVisibility && !node.checkVisibility({opacityProperty:true,visibilityProperty:true,contentVisibilityAuto:true}))return false;
+    for(let n=node;n&&n!==root;n=n.parentElement) {
+      if(n.matches('[hidden],[inert],[aria-hidden="true"]'))return false;
+      const s=getComputedStyle(n);
+      if(s.visibility!=='visible'||s.display==='none'||Number(s.opacity)===0)return false;
+    }
+    const rect=node.getBoundingClientRect();
+    return rect.width>=4 && rect.height>=4;
+  }
+  const buttons=()=>Array.from(root.querySelectorAll(list)).filter(visible);
+  function signature(n) {
+    const path=[];
+    for(let p=n;p&&p!==root&&p!==document.body;p=p.parentElement) {
+      const before=p.parentElement ? [...p.parentElement.children].filter(e=>e.localName===p.localName).indexOf(p):0;
+      path.unshift([p.localName,p.id,p.getAttribute('data-testid'),p.getAttribute('name'),before]);
+    }
+    return JSON.stringify(path);
+  }
+  function challenge(){
+    const sensitive='input[type=password],input[autocomplete=one-time-code],input[name*="captcha" i],input[placeholder*="验证码"],input[placeholder*="驗證碼"],iframe[src*="captcha" i],iframe[src*="challenges.cloudflare" i],iframe[title*="challenge" i],.g-recaptcha,.h-captcha,.cf-turnstile,[id*="captcha" i],[class*="captcha" i],dialog[open],[aria-modal="true"]';
+    return [...root.querySelectorAll(sensitive)].some(visible);
+  }
+  function inspect() {
+    if(!accepted.has(word))return {issue:'按钮文字不在支持范围内。'};
+    if(challenge())return {issue:'检测到登录、验证或弹窗，请手动处理。'};
+    const controls=buttons(), hits=controls.filter(n=>label(n)===word);
+    if(!hits.length) {
+      const done=controls.filter(n=>success.test(label(n)));
+      return done.length===1 ? {done:done[0]} : {issue:'未找到文字完全相同的可见按钮。'};
+    }
+    if(hits.length!==1||controls.filter(n=>accepted.has(label(n))).length!==1)
+      return {issue:'发现多个签到按钮，无法确定目标。'};
+    const button=hits[0];
+    if(!(button instanceof HTMLElement)||button.matches(':disabled,[disabled]')||
+       button.closest('form,a,[href],[inert],[aria-disabled=true],[contenteditable=true],[download]')||
+       button.hasAttribute('form')||button.hasAttribute('formaction')||button.hasAttribute('popovertarget')||
+       button.matches('[type=submit],[type=reset],[aria-haspopup]:not([aria-haspopup=false])')||
+       button.querySelector('input,select,a,textarea,button,[role=button],iframe,[href]')||
+       getComputedStyle(button).pointerEvents==='none')return {issue:'目标不可用，或关联了表单、链接及其他操作。'};
+    const attrs=['title','id','class','aria-label','name','onclick','data-action'].map(k=>button.getAttribute(k)||'').join(' ');
+    if(risk.test(attrs)|| (button.hasAttribute('aria-label')&&trim(button.getAttribute('aria-label'))!==word)||
+       trim(button.textContent)!==word || button.hasAttribute('aria-labelledby'))
+      return {issue:'按钮的其他标记与签到操作不一致，请手动核对。'};
+    return {button};
+  }
+  function unobstructed(n) {
+    const r=n.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+    return x>=0&&y>=0&&x<innerWidth&&y<innerHeight&&n.contains(document.elementFromPoint(x,y));
+  }
+  function messages(){
+    return [...root.querySelectorAll('[role=status],[role=alert],[aria-live],.toast,.message')].filter(n=>visible(n)&&success.test(label(n)));
+  }
+  function hasReceipt(before,old) {
+    if(challenge())return false;
+    const controls=buttons();
+    if(controls.some(n=>success.test(label(n))&&signature(n)===before))return true;
+    return messages().some(n=>!old.includes(n));
+  }
+  return {accepted,inspect,signature,unobstructed,messages,hasReceipt};
+}
+
+function dayInChina(){
+  return new Date(Date.now()+8*3600000).toISOString().slice(0,10);
+}
+async function fingerprint(value) {
+  const raw=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(raw),b=>b.toString(16).padStart(2,'0')).join('');
+}
+function checkinEngine(policy,store,env) {
+  const ledger=()=>{const item=store.get('today');return item?.day===env.today()?item:null;};
+  async function examine() {
+    if(!await env.atPage())return {issue:'地址不一致。请回到生成脚本时填写的具体页面。'};
+    const hit=policy.inspect();
+    if(hit.issue)return hit;
+    const n=hit.button||hit.done;
+    const path=policy.signature(n),id=await fingerprint(path);
+    const saved=store.get('rule');
+    if(hit.done) {
+      if(!saved||saved!==id)return {issue:'当前没有可预览的签到按钮。请在尚未签到时设置。'};
+      return {done:true,id};
+    }
+    return {button:n,path,id,changed:!!saved&&saved!==id};
+  }
+  async function allow(id){
+    const test=await examine();
+    if(!id||!test.button||test.id!==id||test.changed)return false;
+    store.set('rule',id);
+    return true;
+  }
+  function pause(){store.set('rule','');}
+  async function visit(){
+    const rule=store.get('rule');
+    if(!rule||ledger()?.state==='done'||!await env.atPage())return '';
+    if(!env.lock)return '暂不支持跨标签页互斥，本次不点击。';
+    return env.lock(async()=>{
+      if(store.get('rule')!==rule||env.cancelled())return '';
+      const hit=await examine();
+      const day=env.today();
+      if(hit.done&&hit.id===rule){
+        store.set('today',{day,state:'done'});return '原按钮已显示今日签到完成。';
+      }
+      if(ledger())return '今日已尝试，未确认结果。请手动核对，不会重试。';
+      if(hit.issue)return hit.issue;
+      if(!hit.button||hit.id!==rule||hit.changed)return '按钮位置或标记有变化，已停止。请重新预览。';
+      if(env.cancelled()||!await env.atPage())return '';
+      // Recheck the actual control immediately before the only possible click.
+      const live=policy.inspect();
+      if(!live.button||live.button!==hit.button||policy.signature(live.button)!==hit.path)
+        return live.issue||'页面已变化，请手动处理。';
+      const path=policy.signature(live.button);
+      if(!env.visible()||!policy.unobstructed(live.button))return '页面未在前台，或签到按钮被遮挡。本次不点击。';
+      const old=policy.messages();
+      if(ledger()||env.cancelled()||store.get('rule')!==rule||day!==env.today())return '';
+      store.set('today',{day,state:'pending'});
+      if(ledger()?.state!=='pending')return '无法记录今日状态，未执行签到。';
+      live.button.click();
+      if(!policy.hasReceipt(path,old))await env.waitOnce();
+      if(!await env.atPage()||env.today()!==day)return '';
+      if(policy.hasReceipt(path,old)) {
+        store.set('today',{day,state:'done'});
+        return '页面已显示签到成功。';
+      }
+      return '已点击一次，未看到明确回执。请手动核对，今天不再自动点击。';
+    });
+  }
+  return {examine,allow,pause,visit,ledger,enabled:()=>!!store.get('rule')};
+}
+const ENGINE_TEXT="function makePolicy(root,word) {\n  const accepted=new Set(['签到','每日签到','立即签到','今日签到','点击签到','去签到','一键签到','签到领奖','签到领积分','签到有礼','签到领取','马上签到','簽到','每日簽到','立即簽到','今日簽到','點擊簽到','一鍵簽到']);\n  const success=/^(?:(?:今天|今日)?已(?:经|經)?(?:签到|簽到)|(?:签到|簽到)成功)[!！。✓✔✅]*$/;\n  const trim=s=>(s||'').normalize('NFKC').replace(/[\\s\\u200b\\ufeff]/g,'');\n  const label=n=>trim(n.innerText);\n  const list='button,[role=\"button\"]';\n  const risk=/(?:登录|登入|注册|注册账号|登錄|驗證|验证|同意|确认|取消|支付|购买|补签|付款|充值|兑换|授权|抽奖|考勤|上班|下班|打卡|考场|签到上课|签到考试|提交|签到记录|签到规则|sign.?in|login|payment|captcha|attendance|clock.?in|verify)/i;\n  function visible(node) {\n    if(!node?.isConnected||!node.getClientRects().length)return false;\n    if(node.checkVisibility && !node.checkVisibility({opacityProperty:true,visibilityProperty:true,contentVisibilityAuto:true}))return false;\n    for(let n=node;n&&n!==root;n=n.parentElement) {\n      if(n.matches('[hidden],[inert],[aria-hidden=\"true\"]'))return false;\n      const s=getComputedStyle(n);\n      if(s.visibility!=='visible'||s.display==='none'||Number(s.opacity)===0)return false;\n    }\n    const rect=node.getBoundingClientRect();\n    return rect.width>=4 && rect.height>=4;\n  }\n  const buttons=()=>Array.from(root.querySelectorAll(list)).filter(visible);\n  function signature(n) {\n    const path=[];\n    for(let p=n;p&&p!==root&&p!==document.body;p=p.parentElement) {\n      const before=p.parentElement ? [...p.parentElement.children].filter(e=>e.localName===p.localName).indexOf(p):0;\n      path.unshift([p.localName,p.id,p.getAttribute('data-testid'),p.getAttribute('name'),before]);\n    }\n    return JSON.stringify(path);\n  }\n  function challenge(){\n    const sensitive='input[type=password],input[autocomplete=one-time-code],input[name*=\"captcha\" i],input[placeholder*=\"验证码\"],input[placeholder*=\"驗證碼\"],iframe[src*=\"captcha\" i],iframe[src*=\"challenges.cloudflare\" i],iframe[title*=\"challenge\" i],.g-recaptcha,.h-captcha,.cf-turnstile,[id*=\"captcha\" i],[class*=\"captcha\" i],dialog[open],[aria-modal=\"true\"]';\n    return [...root.querySelectorAll(sensitive)].some(visible);\n  }\n  function inspect() {\n    if(!accepted.has(word))return {issue:'按钮文字不在支持范围内。'};\n    if(challenge())return {issue:'检测到登录、验证或弹窗，请手动处理。'};\n    const controls=buttons(), hits=controls.filter(n=>label(n)===word);\n    if(!hits.length) {\n      const done=controls.filter(n=>success.test(label(n)));\n      return done.length===1 ? {done:done[0]} : {issue:'未找到文字完全相同的可见按钮。'};\n    }\n    if(hits.length!==1||controls.filter(n=>accepted.has(label(n))).length!==1)\n      return {issue:'发现多个签到按钮，无法确定目标。'};\n    const button=hits[0];\n    if(!(button instanceof HTMLElement)||button.matches(':disabled,[disabled]')||\n       button.closest('form,a,[href],[inert],[aria-disabled=true],[contenteditable=true],[download]')||\n       button.hasAttribute('form')||button.hasAttribute('formaction')||button.hasAttribute('popovertarget')||\n       button.matches('[type=submit],[type=reset],[aria-haspopup]:not([aria-haspopup=false])')||\n       button.querySelector('input,select,a,textarea,button,[role=button],iframe,[href]')||\n       getComputedStyle(button).pointerEvents==='none')return {issue:'目标不可用，或关联了表单、链接及其他操作。'};\n    const attrs=['title','id','class','aria-label','name','onclick','data-action'].map(k=>button.getAttribute(k)||'').join(' ');\n    if(risk.test(attrs)|| (button.hasAttribute('aria-label')&&trim(button.getAttribute('aria-label'))!==word)||\n       trim(button.textContent)!==word || button.hasAttribute('aria-labelledby'))\n      return {issue:'按钮的其他标记与签到操作不一致，请手动核对。'};\n    return {button};\n  }\n  function unobstructed(n) {\n    const r=n.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;\n    return x>=0&&y>=0&&x\u003cinnerWidth&&y\u003cinnerHeight&&n.contains(document.elementFromPoint(x,y));\n  }\n  function messages(){\n    return [...root.querySelectorAll('[role=status],[role=alert],[aria-live],.toast,.message')].filter(n=>visible(n)&&success.test(label(n)));\n  }\n  function hasReceipt(before,old) {\n    if(challenge())return false;\n    const controls=buttons();\n    if(controls.some(n=>success.test(label(n))&&signature(n)===before))return true;\n    return messages().some(n=>!old.includes(n));\n  }\n  return {accepted,inspect,signature,unobstructed,messages,hasReceipt};\n}\n\nfunction dayInChina(){\n  return new Date(Date.now()+8*3600000).toISOString().slice(0,10);\n}\nasync function fingerprint(value) {\n  const raw=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));\n  return Array.from(new Uint8Array(raw),b=>b.toString(16).padStart(2,'0')).join('');\n}\nfunction checkinEngine(policy,store,env) {\n  const ledger=()=>{const item=store.get('today');return item?.day===env.today()?item:null;};\n  async function examine() {\n    if(!await env.atPage())return {issue:'地址不一致。请回到生成脚本时填写的具体页面。'};\n    const hit=policy.inspect();\n    if(hit.issue)return hit;\n    const n=hit.button||hit.done;\n    const path=policy.signature(n),id=await fingerprint(path);\n    const saved=store.get('rule');\n    if(hit.done) {\n      if(!saved||saved!==id)return {issue:'当前没有可预览的签到按钮。请在尚未签到时设置。'};\n      return {done:true,id};\n    }\n    return {button:n,path,id,changed:!!saved&&saved!==id};\n  }\n  async function allow(id){\n    const test=await examine();\n    if(!id||!test.button||test.id!==id||test.changed)return false;\n    store.set('rule',id);\n    return true;\n  }\n  function pause(){store.set('rule','');}\n  async function visit(){\n    const rule=store.get('rule');\n    if(!rule||ledger()?.state==='done'||!await env.atPage())return '';\n    if(!env.lock)return '暂不支持跨标签页互斥，本次不点击。';\n    return env.lock(async()=>{\n      if(store.get('rule')!==rule||env.cancelled())return '';\n      const hit=await examine();\n      const day=env.today();\n      if(hit.done&&hit.id===rule){\n        store.set('today',{day,state:'done'});return '原按钮已显示今日签到完成。';\n      }\n      if(ledger())return '今日已尝试，未确认结果。请手动核对，不会重试。';\n      if(hit.issue)return hit.issue;\n      if(!hit.button||hit.id!==rule||hit.changed)return '按钮位置或标记有变化，已停止。请重新预览。';\n      if(env.cancelled()||!await env.atPage())return '';\n      // Recheck the actual control immediately before the only possible click.\n      const live=policy.inspect();\n      if(!live.button||live.button!==hit.button||policy.signature(live.button)!==hit.path)\n        return live.issue||'页面已变化，请手动处理。';\n      const path=policy.signature(live.button);\n      if(!env.visible()||!policy.unobstructed(live.button))return '页面未在前台，或签到按钮被遮挡。本次不点击。';\n      const old=policy.messages();\n      if(ledger()||env.cancelled()||store.get('rule')!==rule||day!==env.today())return '';\n      store.set('today',{day,state:'pending'});\n      if(ledger()?.state!=='pending')return '无法记录今日状态，未执行签到。';\n      live.button.click();\n      if(!policy.hasReceipt(path,old))await env.waitOnce();\n      if(!await env.atPage()||env.today()!==day)return '';\n      if(policy.hasReceipt(path,old)) {\n        store.set('today',{day,state:'done'});\n        return '页面已显示签到成功。';\n      }\n      return '已点击一次，未看到明确回执。请手动核对，今天不再自动点击。';\n    });\n  }\n  return {examine,allow,pause,visit,ledger,enabled:()=>!!store.get('rule')};\n}";
+const RUNTIME_TEXT="function activateSite(cfg) {\n  if(window.top!==window.self||location.origin!=='https://'+cfg.host)return;\n  const policy=makePolicy(document,cfg.word);\n  const key=k=>k==='today'?'sitepass:day':'sitepass:rule:'+cfg.page+':'+cfg.word;\n  const store={get:k=>GM_getValue(key(k),null),set:(k,v)=>GM_setValue(key(k),v)};\n  let interrupted=false,host,dialogRoot;\n  const env={\n    today:dayInChina,\n    atPage:async()=>{\n      const ref=location.href;\n      return location.origin==='https://'+cfg.host&&await fingerprint(ref)===cfg.page&&location.href===ref;\n    },\n    cancelled:()=>interrupted,\n    visible:()=>document.visibilityState==='visible',\n    lock:navigator.locks?.request?fn=>navigator.locks.request('sitepass:single-checkin',{ifAvailable:true},lock=>lock?fn():''):null,\n    waitOnce:()=>new Promise(done=>setTimeout(done,2000))\n  };\n  const engine=checkinEngine(policy,store,env);\n  function elem(tag,text,cls='') {\n    const n=document.createElement(tag);n.className=cls;\n    if(text)n.textContent=text;\n    return n;\n  }\n  function mount(){\n    if(host?.isConnected)return;\n    host=elem('div');\n    host.style.cssText='all:initial!important;position:fixed!important;z-index:2147483647!important;inset:0!important;pointer-events:none!important';\n    dialogRoot=host.attachShadow({mode:'closed'});\n    const style=elem('style',[\n      '*{box-sizing:border-box}dialog,.notice{background:#fff;color:#1c3036;pointer-events:auto;border:1px solid #cedad6;box-shadow:0 15px 50px #132f3b30;overflow-wrap:anywhere;border-radius:16px;font:15px/1.65 system-ui,\"Microsoft YaHei\",sans-serif;text-align:left;letter-spacing:normal}',\n      'dialog{position:fixed;inset:0;margin:auto;width:min(420px,94vw);max-height:90vh;padding:22px}dialog::backdrop{background:#132f3b61}',\n      '.notice{position:fixed;top:16px;right:16px;background:#16343c;color:#fff;max-width:min(410px,92vw);padding:12px 16px;font-size:14px}',\n      'h2{font-size:20px;margin:0 0 8px}p{margin:9px 0}small{color:#526870;font-size:13px}.msg{background:#edf5ef;border-radius:8px;padding:11px}.warn{color:#923815;background:#fff4e8;border-radius:8px;padding:11px}',\n      '.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}button{font:inherit;padding:7px 12px;border-radius:8px;border:1px solid #bfcfc9;background:white;cursor:pointer;color:#18383c}button.primary{background:#07695a;color:white;border-color:#07695a}button:hover{filter:brightness(.96)}button:disabled{opacity:.48}'\n    ].join(''));\n    dialogRoot.append(style);document.documentElement.append(host);\n  }\n  function tidy(){if(!dialogRoot?.querySelector('dialog,.notice'))host?.remove();}\n  function toast(text){\n    if(!text)return;\n    mount();\n    const pop=elem('div','自选签到 · '+text,'notice');pop.setAttribute('role','status');\n    dialogRoot.append(pop);\n    setTimeout(()=>{pop.remove();tidy();},8000);\n  }\n  function action(label,fn,cls){\n    const button=elem('button',label,cls);button.type='button';\n    button.addEventListener('click',e=>{if(e.isTrusted)fn(button);});\n    return button;\n  }\n  async function settings(){\n    interrupted=true;\n    if(dialogRoot?.querySelector('dialog[open]'))return;\n    const hit=await engine.examine();\n    const day=engine.ledger();\n    const on=engine.enabled();\n    mount();dialogRoot.querySelector('.notice')?.remove();\n    const box=elem('dialog');box.setAttribute('aria-label','自选签到');\n    const msg=hit.issue||(hit.done?'原按钮显示已签到。':hit.changed?'按钮结构有变化，请先停用，再重新预览。':'找到一个「'+cfg.word+'」按钮。');\n    box.append(elem('h2','自选签到 · '+(on?'已启用':'未启用')),\n      elem('small',cfg.host+'　·　仅限已指定的签到页'),\n      elem('p',msg,hit.issue||hit.changed?'warn':'msg'),\n      elem('p',day?.state==='done'?'今日已确认。':day?'今日已尝试，结果待核对。':'今日没有自动点击记录。'),\n      elem('small','仅用于允许自动签到的社区积分页面。请先手动登录。启用后，下次在前台打开该页时按北京时间每天最多自动点击一次。不同账号共用这份记录。'));\n    const actions=elem('div','','row');\n    if(hit.button&&!hit.changed) {\n      actions.append(action('定位按钮',()=>{\n        box.close();\n        if(!hit.button.isConnected)return toast('按钮已经改变，请重新打开设置。');\n        hit.button.scrollIntoView({block:'center',behavior:'instant'});\n        hit.button.animate?.([{outline:'4px solid #138970',outlineOffset:'5px'},{outline:'4px solid #138970',outlineOffset:'5px'},{outline:'4px solid transparent'}],2800);\n        toast('已标出目标，没有点击。确认无误后可从脚本菜单重新打开设置。');\n      }));\n    }\n    if(on){\n      actions.append(action('停用本站',()=>{engine.pause();box.close();toast('已停用。当天的防重复记录会保留。');},'primary'));\n    }else if(hit.button) {\n      actions.append(action('确认启用',async btn=>{\n        btn.disabled=true;\n        try{\n          const ok=await engine.allow(hit.id);\n          box.close();toast(ok?'已启用。本次没有点击，下次打开该页生效。':'按钮已变化，未启用。');\n        }catch{box.close();toast('保存失败，请检查脚本存储权限。');}\n      },'primary'));\n    }\n    actions.append(action('关闭',()=>box.close()));box.append(actions);\n    box.addEventListener('close',()=>{box.remove();tidy();},{once:true});\n    dialogRoot.append(box);box.showModal();\n  }\n  GM_registerMenuCommand('自选签到 · 预览与开关',()=>settings().catch(()=>toast('无法预览，请手动处理。')));\n  async function start() {\n    if(!await env.atPage()||interrupted)return;\n    if(!engine.enabled()) {\n      toast('当前未启用。请从脚本菜单打开「自选签到 · 预览与开关」。');return;\n    }\n    // One check after the page settles. No polling, navigation, network or retries.\n    await new Promise(resolve=>setTimeout(resolve,1200));\n    if(!interrupted)toast(await engine.visit());\n  }\n  start().catch(()=>toast('无法核对状态，请手动确认。脚本不会重试。'));\n}";
+const ui=id=>document.getElementById(id);
+const examples=new Set(['pc.sysbbs.com','srcbbs.com','www.gulongdao.com']);
+const supported=makePolicy(document,'').accepted;
+for(const text of supported)ui('word').append(new Option(text,text));
+function validate(raw) {
+  let u;
+  try{u=new URL(raw.trim());}
+  catch{throw Error('请粘贴完整的 HTTPS 签到页网址。');}
+  if(u.protocol!=='https:'||u.username||u.password||u.port||!u.hostname.includes('.')||
+      !/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(u.hostname)||u.hostname.endsWith('.local'))
+    throw Error('请使用普通 HTTPS 域名的公开页面地址，不能包含账号、密码或自定义端口。');
+  if(examples.has(u.hostname))throw Error('这个站点已有原版「小站签到」负责，请保留原脚本，避免重复操作。');
+  let route=u.pathname+u.search+u.hash;
+  try{route=decodeURIComponent(route);}catch{throw Error('网址编码无效，请重新复制。');}
+  if(raw.length>900||/[\r\n]/.test(raw)||/(?:password|session|secret|oauth|access[_-]?key|authcode|(?:[?&#/]|^)key=|token|ticket=|jwt=|sid=|formhash|signature=|callback|captcha|checkout|\/pay(?:ment)?(?:[\/?#]|$)|\/login(?:[\/?#]|$)|attendance|clock[_-]?in|考勤|打卡|支付|购买|登录|驗證|验证码)/i.test(route))
+    throw Error('请使用不含登录凭据、临时令牌或支付信息的固定签到页。');
+  if(!supported.has(ui('word').value))throw Error('请选择支持的签到文字。');
+  return u;
+}
+async function build(raw,word) {
+  const u=validate(raw);
+  const cfg={host:u.hostname,word,page:await fingerprint(u.href)};
+  const meta=['// ==UserScript==','// @name         自选签到 · '+cfg.host,
+    '// @namespace    urn:local:daymark:sitepass','// @version      1.0.0',
+    '// @description  仅在指定的社区签到页生效，首次须从菜单确认启用。每天最多点击一次，不自动重试。',
+    '// @match        https://'+cfg.host+'/*','// @run-at       document-idle','// @noframes',
+    '// @grant        GM_registerMenuCommand','// @grant        GM_getValue','// @grant        GM_setValue',
+    '// ==/UserScript=='];
+  const source=[...meta,'',"(() => {","'use strict';",ENGINE_TEXT,RUNTIME_TEXT,
+    'activateSite('+JSON.stringify(cfg)+');','})();',''].join('\n');
+  return {host:cfg.host,source};
+}
+let current=null,revision=0;
+function reset(){
+  revision++;current=null;ui('code').value='';ui('ready').hidden=true;
+  ui('fail').hidden=true;ui('copy').textContent='复制脚本';ui('address').type='url';
+}
+for (const id of ['address','word'])ui(id).addEventListener('input',reset);
+ui('maker').addEventListener('submit',async e=>{
+  e.preventDefault();reset();const rev=revision;
+  try{
+    const made=await build(ui('address').value,ui('word').value);
+    if(rev!==revision)return;
+    current=made;ui('code').value=current.source;
+    ui('domain').textContent=current.host;
+    ui('ready').hidden=false;
+  }catch(err){
+    ui('fail').textContent=err.message;
+    ui('fail').hidden=false;
+  }
+});
+ui('copy').onclick=async()=>{
+  if(!current)return;
+  try{
+    await navigator.clipboard.writeText(current.source);
+    ui('copy').textContent='已复制';
+  }catch{
+    ui('source').open=true;ui('code').focus();ui('code').select();ui('copy').textContent='请按 Ctrl + C';
+  }
+};
+ui('file').onclick=()=>{
+  if(!current)return;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([current.source],{type:'text/javascript;charset=utf-8'}));
+  a.download='sitepass-'+current.host+'.user.js';
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),15000);
+};
+// A local fixture shares the policy and the one-shot state machine with the userscript.
+const sandbox=ui('fixture'),mockStore=new Map();
+const mockPolicy=makePolicy(sandbox,'签到');
+const trial=checkinEngine(mockPolicy,{get:k=>mockStore.get(k),set:(k,v)=>mockStore.set(k,v)},{
+  today:dayInChina,atPage:async()=>true,cancelled:()=>false,visible:()=>true,lock:fn=>fn(),waitOnce:async()=>{}
+});
+let counter=0;
+function fakeButton(text) {
+  const b=document.createElement('button');b.type='button';b.textContent=text;b.className='fake';
+  b.onclick=e=>{
+    if(e.isTrusted)return;
+    counter++;
+    if(ui('case').value==='success')b.textContent='已签到';
+  };
+  return b;
+}
+function resetTrial(){
+  mockStore.clear();counter=0;
+  sandbox.replaceChildren(fakeButton('签到'));
+  if(ui('case').value==='many')sandbox.append(fakeButton('签到'));
+  if(ui('case').value==='captcha'){
+    const s=document.createElement('span');s.className='captcha';s.textContent='验证码';sandbox.append(s);
+  }
+  if(ui('case').value==='guest')sandbox.replaceChildren(fakeButton('登录后签到'));
+  ui('outcome').textContent='点「模拟访问」检查这组本地按钮。';
+  ui('counter').textContent='点击 0 次';
+}
+ui('case').onchange=resetTrial;
+ui('again').onclick=resetTrial;
+ui('test').onclick=async()=>{
+  ui('test').disabled=true;
+  try{
+    if(!trial.enabled()){
+      const hit=await trial.examine();
+      if(hit.issue){ui('outcome').textContent=hit.issue;return;}
+      if(!await trial.allow(hit.id)){ui('outcome').textContent='没有可用的按钮。';return;}
+    }
+    const result=await trial.visit();
+    ui('counter').textContent='点击 '+counter+' 次';
+    ui('outcome').textContent=result||'今日已确认，不会再次点击。';
+  }finally{ui('test').disabled=false;}
+};
+resetTrial();
+</script>
+</body></html>

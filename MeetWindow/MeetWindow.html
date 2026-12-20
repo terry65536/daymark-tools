@@ -1,0 +1,1206 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>共同空档 · DAYMARK</title><style>:root{--ink:#172f35;--muted:#536c70;--line:#dbe4df;--green:#0b6857;--pale:#e5f4ed;--amber:#f3c976;--wash:#f5f7f3;--red:#963915}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--wash);color:var(--ink);margin:0;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1150px,94%);margin:auto;padding:0 0 24px}
+button,select,input,textarea{min-width:0;max-width:100%;background:white;color:var(--ink);font:inherit;font-size:14px;border:1px solid #cad8d2;border-radius:9px;padding:8px 12px}
+button{white-space:nowrap;font-weight:560}
+button,select,input[type=checkbox]{cursor:pointer}
+button:hover:enabled{background:#eff8f4;border-color:#9dbdb3}
+button:disabled{cursor:default;opacity:.5}
+button.link{border:0;color:var(--green);background:none;padding:4px;font-size:13px}
+button.link:hover:enabled{background:none;text-decoration:underline}
+button.primary{color:white;background:var(--green);border-color:var(--green);padding:9px 17px}
+button.primary:hover:enabled{background:#084c40}
+button.quiet{color:#7a5044}
+:focus-visible{outline:3px solid #58a996;outline-offset:2px}
+h1,h2,p,h3{margin:0}
+h1{font-size:clamp(30px,4vw,38px);line-height:1.3;letter-spacing:-.5px}
+h2{font-size:18px;line-height:1.5}h3{font-size:15px}
+p,.muted,footer{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+header,.between,.actions,.brand,.filters,.line,.key,.key span,.personTop,.days,.slotHead{display:flex;gap:10px;align-items:center}
+header,.between{justify-content:space-between}
+header{padding:16px 0;border-bottom:1px solid #d2ded6}
+.brand{font-weight:780;font-size:16px;letter-spacing:2.2px}
+.brand svg{width:35px;height:35px}
+.privacy,#mode,.tag{font-size:13px;color:var(--muted)}
+.privacy:before{content:"";display:inline-block;width:8px;height:8px;background:#15816a;border-radius:50%;margin-right:6px}
+.hero{margin:23px 0 20px;flex-wrap:wrap}
+.hero p{font-size:15px;margin-top:4px}
+#mode{color:#6c5024;background:#ffedc8;border-radius:7px;padding:4px 10px}
+.panel{background:white;padding:20px 22px;border:1px solid var(--line);border-radius:17px;box-shadow:0 2px 2px #16312404;min-width:0}
+.filters{gap:14px 28px;padding:14px 22px;flex-wrap:wrap}
+.filters label{display:flex;gap:10px;align-items:center;font-size:14px}
+.filters .actions{margin-left:auto}
+#status,#alert,.notice{margin-top:12px;border-radius:10px;padding:10px 14px;background:#e1f0ea;font-size:14px;color:#145b4d;overflow-wrap:anywhere;white-space:pre-line}
+#alert,.notice,#status.bad{color:#89411f;background:#fff1dc}
+.workspace{display:grid;grid-template-columns:306px minmax(0,1fr);align-items:start;gap:18px;margin-top:17px}
+.right{display:grid;gap:14px;min-width:0}
+aside.panel{padding:20px}
+#nPeople{color:var(--muted);font-size:14px;font-weight:500}
+.person{padding:16px 0 13px;border-top:1px solid #e4ebe7}
+#people{margin:14px 0 7px}
+.avatar{display:grid;place-items:center;flex:none;width:31px;height:31px;border-radius:50%;font-weight:700;color:#17614e;background:#dcf1e7}
+.person:nth-child(3n+2) .avatar{background:#ffedcc;color:#805320}
+.person:nth-child(3n+3) .avatar{background:#e3ebfa;color:#385681}
+.personTop strong{min-width:0;overflow-wrap:anywhere}
+.personTop button{margin-left:auto}
+.person p,.person .between{margin:4px 0 0 41px}
+.person .between{gap:5px;flex-wrap:wrap}
+.person .between button{padding:3px 0}
+.person .notice{font-size:12px;margin-top:7px;padding:7px 10px}
+#import{display:block;width:100%;border:1px dashed #94b6ac;color:var(--green);background:#f9fcfa}
+#cardHint{margin-top:10px}
+.head{align-items:flex-start;flex-wrap:wrap}
+.head p{margin-top:4px}
+.tag{border-radius:6px;background:#eef3f0;padding:4px 9px}
+#grid{margin:15px -7px 10px}
+.axis,button.day{display:grid;grid-template-columns:98px minmax(0,1fr) 48px;align-items:center;width:100%;gap:8px}
+.axis{font-size:12px;color:var(--muted);padding:1px 12px 4px}
+.axis div{display:flex;justify-content:space-between;position:relative;height:20px}
+.axis div span{position:absolute;transform:translateX(-50%)}
+.axis div span:nth-child(2){left:25%}.axis div span:nth-child(3){left:50%}.axis div span:nth-child(4){left:75%}.axis div span:last-child{right:0;transform:translateX(50%)}
+.axis>span:last-child,button.day>span:last-child{text-align:right}
+#dates{max-height:360px;overflow:auto}
+button.day{border:1px solid transparent;font-weight:500;font-size:13px;padding:8px 11px;background:none;text-align:left}
+button.day[aria-pressed=true]{background:#e6f5ec;color:#0a5649;border-color:#ceeade;font-weight:680}
+button.day:hover:enabled{background:#f1f7f3}
+.day.empty{color:#657877}
+.track{position:relative;background:#eef1f0;height:17px;overflow:hidden;border-radius:5px}
+.track i{position:absolute;top:0;height:100%;display:block}
+.track:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(to right,transparent 0 calc(25% - 1px),#939f9e42 calc(25% - 1px) 25%);pointer-events:none}
+.fit{background:#12806a}.partial{background:#bbd7cd}.short{background:var(--amber)}
+.key{font-size:12px;color:var(--muted);flex-wrap:wrap;gap:6px 18px}
+.key span{gap:5px}
+.key i{width:12px;height:10px;border-radius:3px}
+.picks h2{font-size:17px}
+#choices{margin:13px 0;display:flex;gap:7px;flex-wrap:wrap;max-height:200px;overflow:auto}
+#choices button{padding:6px 11px;color:#18483f}
+#choices button[aria-pressed=true]{background:#135d50;color:white;border-color:#135d50}
+#selected{display:grid;gap:8px}
+.pick{padding:10px 14px;background:#f0f7f3;border-radius:11px}
+.pick strong{font-size:15px}
+.pick p{margin:2px 0;line-height:1.45}
+.finish{border-top:1px solid #e4ebe7;padding-top:13px;margin-top:14px;flex-wrap:wrap}
+footer{padding:15px 3px}
+dialog{color:var(--ink);padding:21px 23px;border:0;border-radius:17px;width:min(545px,94vw);max-height:90vh;box-shadow:0 22px 110px #092c2e3b}
+dialog::backdrop{background:#18303277}
+.dialogHead{margin:0 0 12px}
+#content{display:grid;gap:13px;overflow-wrap:anywhere}
+#content>*{min-width:0}
+#content .field{display:grid;gap:5px;font-size:14px;min-width:0}
+.field input,.field select{width:100%}
+.fields{display:grid;grid-template-columns:1fr 1.3fr;gap:10px}
+.days{gap:5px;justify-content:space-between}
+.days button{flex:1;padding:6px 0}
+.days button[aria-pressed=true]{color:var(--green);background:var(--pale);border-color:#97cbbb}
+.line{gap:8px;flex-wrap:wrap}
+.line select{min-width:84px;flex:1}
+.line .link{padding:3px 0}
+.line .field{display:flex;align-items:center}
+#content .notice{margin:0;font-size:13px}
+#content input[type=checkbox]{width:16px;height:16px;accent-color:var(--green);flex:none}
+#content textarea{width:100%;resize:vertical;line-height:1.6}
+#content .muted{font-size:13px}
+#content .between{flex-wrap:wrap}
+#content .fileRow{font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+#content .fileRow span{min-width:0}
+#content .fileRow button{flex:none}
+#content .cardRows{max-height:300px;overflow:auto}
+.ranges .line+.line{margin-top:6px}
+.cardRows .between{border-top:1px solid var(--line);padding:4px 0}
+.cardRows>.line{margin-bottom:8px}
+.cardRows label{font-size:14px;cursor:pointer}
+@media(max-width:430px){.cardRows label{font-size:13px}.cardRows .between{gap:3px}.cardRows label.line{gap:4px}}
+#content .buttons{justify-content:flex-end;display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:975px){
+.workspace{grid-template-columns:245px minmax(0,1fr);gap:12px}.panel,aside.panel{padding:16px}.filters{gap:10px 14px}.filters .actions{margin-left:0}.filters label{gap:6px}
+.person .between,.person p{margin-left:0}.axis,button.day{grid-template-columns:82px minmax(0,1fr) 34px}.hero{margin:17px 0}
+}
+@media(max-width:740px){
+.workspace{grid-template-columns:minmax(0,1fr)}#people{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(195px,100%),1fr));gap:10px}.person{padding:10px 0 5px}.hero p{font-size:14px}.filters label{flex:1;flex-wrap:wrap}.filters label:first-child{flex-basis:100%;flex-wrap:nowrap}.filters label input,.filters label select{flex:1}.filters .actions{flex-basis:100%}.privacy{display:none}.axis,button.day{grid-template-columns:78px minmax(0,1fr) 28px;gap:4px}.axis{padding:1px 7px 4px}button.day{padding:8px 6px;font-size:12px}.key{gap:7px 12px}
+}
+@media(max-width:480px){header{padding:11px 0}.hero{gap:9px;margin:13px 0}.panel,aside.panel{padding:14px}h2,.picks h2{font-size:16px}.filters{gap:7px 12px}.filters label{gap:4px;font-size:13px}.filters select{padding:7px}button.primary{padding:8px 11px}.workspace{margin-top:10px}.avatar{width:26px;height:26px}#people{gap:5px;margin-top:8px}.person p{margin-top:1px}.fields{grid-template-columns:1fr}.person .between{margin-top:0}dialog{padding:16px}.hero .actions{width:100%;justify-content:space-between}.finish .actions{flex-wrap:wrap}.axis div span:last-child{transform:translateX(30%)}#choices button{font-size:13px}.key{font-size:11px}.pick{padding:9px}.pick strong{font-size:14px}.head{gap:6px}.brand{font-size:14px}.tag{font-size:12px}.head .tag{padding:3px 6px}}</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#0c6558"/><circle cx="14" cy="18" r="9" fill="#92e0bd"/><circle cx="22" cy="18" r="9" fill="#ffe1a6"/><path d="M18 9.94 A9 9 0 0 1 18 26.06 A9 9 0 0 1 18 9.94" fill="white"/></svg>DAYMARK</div><div class="actions"><span class="privacy">离线使用</span><button class="link" id="help">使用说明</button></div></header>
+<section class="hero between"><div><h1>共同空档</h1><p>对齐各地作息，找出大家都方便的时间。</p></div><div class="actions" id="sampleBar"><span id="mode">三人示例</span><button id="switch" class="primary">开始安排</button></div></section>
+<section class="filters panel">
+<label>起始日期<input type="date" id="from" min="2000-01-01" max="2099-12-31"></label>
+<label>查看范围<select id="days"><option value="1">1 天</option><option value="3">3 天</option><option value="7">7 天</option><option value="14">14 天</option><option value="28">28 天</option></select></label>
+<label>约见时长<select id="duration"><option value="15">15 分钟</option><option value="30">30 分钟</option><option value="45">45 分钟</option><option value="60">1 小时</option><option value="90">1.5 小时</option><option value="120">2 小时</option><option value="180">3 小时</option></select></label>
+<div class="actions"><button id="today" class="link">从今天起</button><button id="monday" class="link">从下周一起</button></div></section>
+<div id="status" role="status" hidden></div>
+<div class="workspace">
+<aside class="panel">
+<div class="between"><h2>参与人 <span id="nPeople"></span></h2><button class="link" id="add">＋ 添加</button></div>
+<div id="people"></div>
+<button id="import">导入空闲卡</button><input type="file" id="cards" accept=".json" multiple hidden>
+<p class="muted" id="cardHint"></p>
+</aside>
+<div class="right">
+<section class="panel board">
+<div class="between head"><div><h2 id="headline"></h2><p id="sub"></p></div><span class="tag">北京时间</span></div>
+<div id="grid"><div class="axis"><span>日期</span><div><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div><span>起点</span></div><div id="dates"></div></div>
+<div class="key"><span><i class="fit"></i>全员可约</span><span><i class="short"></i>时长不足</span><span><i class="partial"></i>部分人有空</span></div>
+</section>
+<section class="panel picks">
+<div class="between head"><h2 id="dayTitle"></h2><button id="clear" class="link">清空备选</button></div>
+<div id="choices"></div>
+<div id="selected"></div>
+<div class="between finish"><p id="summary" aria-live="polite"></p><div class="actions"><button id="reserve">存为日历</button><button id="proposal" class="primary">生成邀约文案</button></div></div>
+</section></div></div>
+<footer>仅处理当前页面中的数据。关闭或刷新后不保存，不会自动联系任何人。结果供协商使用，最终时间请和对方确认。</footer>
+</main>
+<dialog id="dialog" aria-labelledby="caption"><div class="between dialogHead"><h2 id="caption"></h2><button class="link" id="close">关闭</button></div><div id="content"></div><div id="alert" role="alert" hidden></div></dialog>
+<script>'use strict';
+const MIN=60000, DAY=86400000, ZONE=480*MIN;
+const fail=s=>{throw new Error(s)};
+const pad=n=>String(n).padStart(2,'0');
+const iso=ms=>new Date(ms).toISOString();
+const date=ms=>iso(ms+ZONE).slice(0,10);
+const clock=ms=>iso(ms+ZONE).slice(11,(ms%MIN)?19:16);
+const midnight=ms=>Math.floor((ms+ZONE)/DAY)*DAY-ZONE;
+function display(r) {
+  const d=date(r.start),endDate=date(r.end-(r.allDay?1:0));
+  if(r.allDay)return d+(d===endDate?'':' 至 '+endDate)+' 全天';
+  return d+' '+clock(r.start)+' – '+(d===endDate?'':endDate+' ')+clock(r.end);
+}
+function unescapeText(v){return v.replace(/\\([nN,;\\])/g,(_,c)=>/n/i.test(c)?'\n':c);}
+function prop(line) {
+  let quoted=false;
+  for(let i=0;i<line.length;i++){
+    if(line[i]==='"')quoted=!quoted;
+    if(line[i]!==':'||quoted)continue;
+    const [key,...fields]=line.slice(0,i).split(';');
+    const opts=Object.create(null);
+    for(const part of fields) {
+      const j=part.indexOf('=');
+      if(j>0)opts[part.slice(0,j).toUpperCase()]=part.slice(j+1).replace(/^"(.*)"$/,'$1');
+    }
+    return {key:key.toUpperCase(),opts,value:line.slice(i+1)};
+  }
+  fail('发现无法读取的属性行');
+}
+function duration(str) {
+  const m=str.match(/^P(?:(\d+)W|(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?)$/i);
+  if(!m||str==='P'||str.endsWith('T'))return NaN;
+  return ((+m[1]||0)*7+(+m[2]||0))*DAY+((+m[3]||0)*60+(+m[4]||0))*MIN+(+m[5]||0)*1000;
+}
+function single(fields,k,required=false) {
+  const a=fields.filter(f=>f.key===k);
+  if(a.length>1)fail(k+' 出现多次');
+  if(required&&!a.length)fail('缺少 '+k);
+  return a[0];
+}
+function event(fields,alarms,stats) {
+  const val=k=>single(fields,k)?.value||'';
+  if(val('STATUS').toUpperCase()==='CANCELLED'){stats.cancelled++;return null;}
+  const from=moment(single(fields,'DTSTART',true));
+  const finish=single(fields,'DTEND'), length=single(fields,'DURATION');
+  if(finish&&length)fail('结束时间与持续时长不能同时指定');
+  if(from.floating)stats.floating++;
+  const start=from.ms,allDay=from.allDay;
+  let end,nominalDays=0,ambiguousEnd=false;
+  if(finish){
+    const to=moment(finish);
+    if(to.allDay!==allDay)fail('开始与结束的日期类型不一致');
+    end=to.ms;ambiguousEnd=to.ambiguous;
+  }else if(length){
+    const parts=length.value.match(/^P(\d+)(W|D)/i);
+    if(parts)nominalDays=+parts[1]*(parts[2].toUpperCase()==='W'?7:1);
+    const lengthMs=duration(length.value);
+    if(!Number.isFinite(lengthMs)||start+lengthMs>=Date.UTC(9999,0,1))fail('持续时长无效');
+    end=endFor(start,{zone:from.zone,nominalDays,lengthMs});
+  }
+  else if(allDay)end=start+DAY;
+  else fail('定时事件缺少结束时间或时长');
+  if(!(end>start&&end<Date.UTC(9999,0,1))||allDay&&(end-start)%DAY)fail('结束时间或时长无效');
+  const title=unescapeText(val('SUMMARY')).trim(),place=unescapeText(val('LOCATION')).trim();
+  const desc=unescapeText(val('DESCRIPTION')).trim(),uid=val('UID').trim();
+  
+  
+  if(title.length>1000||place.length>2000||desc.length>40000||uid.length>1000)fail('标题、地点、备注或编号过长');
+  const reminders=[];
+  for(const alarm of alarms){
+    const trigger=single(alarm,'TRIGGER'), action=single(alarm,'ACTION')?.value;
+    const raw=trigger?.value||'', delta=duration(raw.replace(/^[-+]/,''));
+    if(action?.toUpperCase()==='DISPLAY'&&Number.isFinite(delta)&&delta<=366*DAY&&
+      (!trigger.opts.RELATED||trigger.opts.RELATED.toUpperCase()==='START')&&
+      !alarm.some(f=>f.key==='REPEAT')&&reminders.length<10) {
+      reminders.push((raw.startsWith('-')?-1:1)*delta/1000);
+    }else stats.omittedAlarms++;
+  }
+  const lengthMs=nominalDays?duration(length.value):end-start;
+  return {start,end,allDay,title,place,uid,desc,free:val('TRANSP').toUpperCase()==='TRANSPARENT',reminders:[...new Set(reminders)],
+    zone:from.zone,alias:from.alias,initialOffset:offsetAt(start,from.zone),ambiguous:from.ambiguous||ambiguousEnd,nominalDays,lengthMs};
+}
+function readCalendar(text,win,reference=false) {
+  if(text.length>6*1024*1024)fail('单份日历不得超过 6 MB');
+  const lines=text.replace(/^\ufeff/,'').replace(/\r\n?/g,'\n').replace(/\n[ \t]/g,'').split('\n');
+  const stack=[],events=[],stats={cancelled:0,floating:0,omittedAlarms:0,embedded:false,missing:0,ambiguous:0};
+  let fields,alarms,n=0,opened=false;
+  for(const line of lines){
+    if(!line.trim())continue;
+    const p=prop(line),type=p.value.toUpperCase().trim();
+    if(p.key==='BEGIN'){
+      if(type==='VTIMEZONE')stats.embedded=true;
+      if(!stack.length){if(opened||type!=='VCALENDAR')fail('请提供单个 VCALENDAR 文件');opened=true;}
+      if(type==='VEVENT'){
+        if(stack.join('/')!=='VCALENDAR')fail('日程的嵌套结构无效');
+        fields=[];alarms=[];n++;
+        if(n>2000)fail('单份日历最多 2000 个事件');
+      }
+      if(type==='VALARM'&&stack.at(-1)==='VEVENT')alarms.push([]);
+      if(['VFREEBUSY','VAVAILABILITY'].includes(type))fail('不支持忙闲摘要，请导出普通事件');
+      if(stack.length>10)fail('日历层次过深');
+      stack.push(type);continue;
+    }
+    if(p.key==='END'){
+      if(stack.pop()!==type)fail('日历结构不完整');
+      if(type==='VEVENT'){
+        events.push({fields,alarms,index:n});
+      }
+      continue;
+    }
+    if(!stack.length)fail('存在日历之外的文本');
+    if(stack.at(-1)==='VEVENT')fields.push(p);
+    else if(stack.at(-1)==='VALARM'&&stack.at(-2)==='VEVENT')alarms.at(-1).push(p);
+    else if(stack.length===1&&p.key==='METHOD'&&type==='CANCEL')fail('这是一份取消通知，不宜作为日程导入');
+  }
+  if(stack.length||!opened||!n)fail('找不到完整的日程记录');
+  return expandCalendar(events,stats,win,reference);
+}
+
+const BEIJING='UTC+08:00';
+const aliases=new Map(Object.entries({
+  'UTC':'UTC','ETC/UTC':'UTC','GMT':'UTC','ETC/GMT':'UTC','Z':'UTC',
+  'UTC+08:00':BEIJING,'CHINA STANDARD TIME':'Asia/Shanghai',
+  'EASTERN STANDARD TIME':'America/New_York','PACIFIC STANDARD TIME':'America/Los_Angeles',
+  'CENTRAL STANDARD TIME':'America/Chicago','MOUNTAIN STANDARD TIME':'America/Denver',
+  'GMT STANDARD TIME':'Europe/London','W. EUROPE STANDARD TIME':'Europe/Berlin',
+  'TOKYO STANDARD TIME':'Asia/Tokyo','INDIA STANDARD TIME':'Asia/Kolkata',
+  'AUS EASTERN STANDARD TIME':'Australia/Sydney','NEW ZEALAND STANDARD TIME':'Pacific/Auckland',
+  'SINGAPORE STANDARD TIME':'Asia/Singapore'
+}));
+const formatters=new Map(),canonical=new Map();
+function zoneName(raw){
+  const input=String(raw||'').trim();
+  if(!input)return BEIJING;
+  const id=aliases.get(input.toUpperCase())||input;
+  if(id==='UTC'||id===BEIJING)return id;
+  if(canonical.has(id))return canonical.get(id);
+  if(id.length>100||!/^[a-z0-9_+-]+(?:\/[a-z0-9_+-]+){1,3}$/i.test(id))
+    fail('无法确认时区「'+input.slice(0,60)+'」，请改用标准地区名称或 UTC');
+  let f;
+  try{
+    f=new Intl.DateTimeFormat('en-GB-u-ca-gregory-nu-latn',{timeZone:id,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+  }catch{fail('本浏览器无法识别时区「'+input.slice(0,60)+'」，请先转为 UTC');}
+  const key=f.resolvedOptions().timeZone;
+  if(formatters.size>100){formatters.clear();canonical.clear();}
+  canonical.set(id,key);formatters.set(key,f);
+  return key;
+}
+// Display an instant in the requested region without using the computer's default zone.
+function offsetAt(ms,zone){
+  if(zone===BEIJING)return ZONE;
+  if(zone==='UTC')return 0;
+  if(!formatters.has(zone))zoneName(zone);
+  const fmt=formatters.get(zone);
+  if(!fmt)fail('时区未初始化，请检查日历');
+  const fields=Object.create(null);
+  for(const part of fmt.formatToParts(ms))if(part.type!=='literal')fields[part.type]=+part.value;
+  return Date.UTC(fields.year,fields.month-1,fields.day,fields.hour%24,fields.minute,fields.second)-Math.floor(ms/1000)*1000;
+}
+function offsetLabel(n){
+  const a=Math.abs(n);
+  return 'UTC'+(n<0?'-':'+')+pad(Math.floor(a/(60*MIN)))+':'+pad(Math.floor(a/MIN)%60)+(a%MIN?':'+pad(Math.floor(a/1000)%60):'');
+}
+const candidates=new Map();
+function atWall(wall,zone){
+  if(zone===BEIJING||zone==='UTC')return [wall-(zone===BEIJING?ZONE:0)];
+  const day=Math.floor(wall/DAY)*DAY,key=zone+'|'+day;
+  let offsets=candidates.get(key);
+  if(!offsets){
+    // Sample both sides of a change, including non-hour and midnight transitions.
+    offsets=[...new Set([-1,0,1,2].map(diff=>offsetAt(day+diff*DAY,zone)))];
+    if(candidates.size>8000)candidates.clear();
+    candidates.set(key,offsets);
+  }
+  const hits=[];
+  for(const off of offsets){
+    const instant=wall-off;
+    if(offsetAt(instant,zone)===off)hits.push(instant);
+  }
+  return hits.sort((a,b)=>a-b);
+}
+function moment(p) {
+  const v=p.value.trim().toUpperCase();
+  const m=v.match(/^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d)(\d\d)?(Z)?)?$/);
+  if(!m)fail('无法识别日期时间 '+v.slice(0,40));
+  const allDay=m[4]==null,y=+m[1],mon=+m[2],d=+m[3],h=+m[4]||0,n=+m[5]||0,s=+m[6]||0;
+  const wall=Date.UTC(y,mon-1,d,h,n,s);
+  if(y<1900||y>9998||mon<1||mon>12||!d||h>=24||n>=60||s>=60||new Date(wall).getUTCMonth()!==mon-1)
+    fail('日历里有无效日期或时间');
+  const type=(p.opts.VALUE||'').toUpperCase(),tz=p.opts.TZID;
+  if(type&&type!==(allDay?'DATE':'DATE-TIME'))fail('时间类型与内容不一致');
+  if(tz&&m[7])fail('同一时间同时标注了 TZID 与 Z');
+  if(allDay&&tz)fail('全天事件不能带时区标记');
+  const zone=m[7]?'UTC':allDay?BEIJING:tz?zoneName(tz):floatingZone;
+  const hits=atWall(wall,zone);
+  if(!hits.length)fail(zone+' 的 '+iso(wall).slice(0,16).replace('T',' ')+' 是跳时中不存在的钟点，请核对源文件');
+  return {ms:hits[0],wall,zone,allDay,floating:!allDay&&!m[7]&&!tz,ambiguous:hits.length>1,alias:tz&&/standard time$/i.test(tz)?tz:''};
+}
+function wallText(wall,withDate=true){
+  return iso(wall).slice(withDate?0:11,wall%MIN?19:16).replace('T',' ');
+}
+function localLabel(start,end,zone){
+  const a=offsetAt(start,zone),b=offsetAt(end,zone),x=start+a,y=end+b;
+  return wallText(x)+' – '+wallText(y,Math.floor(x/DAY)!==Math.floor(y/DAY))+' · '+offsetLabel(a)+(a!==b?' → '+offsetLabel(b):'');
+}
+function convert(raw,source,dest){
+  const z=zoneName(source),target=zoneName(dest);
+  if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(raw))fail('请填写完整的日期和时分');
+  const base=moment({value:raw.replace(/[-:]/g,'')+'00',opts:{TZID:z}});
+  return atWall(base.wall,z).map(ms=>({
+    ms,from:offsetLabel(offsetAt(ms,z)),
+    to:wallText(ms+offsetAt(ms,target)),label:offsetLabel(offsetAt(ms,target)),
+    bj:wallText(ms+ZONE)
+  }));
+}
+// A DURATION day or week follows the local calendar. Hours and minutes count elapsed time.
+function endFor(start,r){
+  if(!r.nominalDays)return start+r.lengthMs;
+  const offset=offsetAt(start,r.zone);
+  const wall=start+offset+r.nominalDays*DAY;
+  const hits=atWall(wall,r.zone);
+  if(!hits.length)fail('日程结束时刻落入不存在的当地钟点，请改用明确的起止时间');
+  return hits[0]+r.lengthMs-r.nominalDays*DAY;
+}
+const daysOfWeek=['SU','MO','TU','WE','TH','FR','SA'];
+function windowFor(start,end) {
+  function parse(s){
+    if(!/^\d{4}-\d\d-\d\d$/.test(s))fail('请填写起止日期');
+    return moment({value:s.replace(/-/g,''),opts:{VALUE:'DATE'}}).ms;
+  }
+  const lo=parse(start),hi=parse(end)+DAY;
+  if(hi<=lo||hi-lo>366*DAY)fail('结束日期不能早于起始日期，每次最多展开 366 天');
+  return {lo,hi};
+}
+function num(s,min,max,label,zero=false){
+  if(!/^[+-]?\d+$/.test(s)||Number(s)<min||Number(s)>max||(!zero&&Number(s)===0))fail(label+' 数值无效');
+  return Number(s);
+}
+function parseRule(text,first,from) {
+  const rule=Object.create(null);
+  if(text.length>4096)fail('单条重复规则过长');
+  const known=['FREQ','INTERVAL','WKST','COUNT','UNTIL','BYDAY','BYMONTH','BYMONTHDAY','BYSETPOS'];
+  for(const kv of text.toUpperCase().trim().split(';')){
+    const [k,v,...trail]=kv.split('=');
+    if(!known.includes(k))fail('不支持的重复条件 '+k.slice(0,35)+'，请先在原日历中展开');
+    if(!v||rule[k]||trail.length)fail('重复规则 '+k+' 格式有误或被多次指定');
+    rule[k]=v;
+  }
+  const freq=rule.FREQ;
+  if(!['DAILY','WEEKLY','MONTHLY','YEARLY'].includes(freq))fail('仅支持按日、周、月或年重复的日程');
+  const interval=num(rule.INTERVAL||'1',1,1000000,'INTERVAL');
+  const count=rule.COUNT?num(rule.COUNT,1,2147483647,'COUNT'):Infinity;
+  if(rule.UNTIL&&rule.COUNT)fail('同一规则不能同时指定 COUNT 和 UNTIL');
+  let until=Infinity;
+  if(rule.UNTIL){
+    const cutoff=moment({value:rule.UNTIL,opts:/T/.test(rule.UNTIL)&&!rule.UNTIL.endsWith('Z')?{TZID:from.zone}:{}});
+    if(cutoff.allDay!==from.allDay)fail('UNTIL 与开始时间的类型不同');
+    until=cutoff.ms;
+    if(until<from.ms)fail('重复截止日期早于开始日期');
+  }
+  const wkst=daysOfWeek.indexOf(rule.WKST||'MO');
+  if(wkst===-1)fail('无法识别周起点 WKST');
+  const list=(k,min,max)=>rule[k]?new Set(rule[k].split(',').map(v=>num(v,min,max,k))):null;
+  const months=list('BYMONTH',1,12),mdays=list('BYMONTHDAY',-31,31),pos=list('BYSETPOS',-366,366);
+  const weekdays=rule.BYDAY?rule.BYDAY.split(',').map(s=>{
+    const m=s.match(/^([+-]?\d{1,2})?(SU|MO|TU|WE|TH|FR|SA)$/);
+    if(!m)fail('星期条件 BYDAY 无效');
+    if(m[1]&&['WEEKLY','DAILY'].includes(freq))fail('按周或按日重复时不支持带序号的星期');
+    return {weekday:daysOfWeek.indexOf(m[2]),nth:m[1]?num(m[1],-53,53,'BYDAY'):0};
+  }):null;
+  if(weekdays&&weekdays.length>64)fail('星期条件过多');
+  if(freq==='WEEKLY'&&mdays)fail('按周重复时不支持 BYMONTHDAY');
+  if(pos&&!weekdays&&!months&&!mdays)fail('BYSETPOS 缺少筛选条件');
+  return {freq,interval,count,until,wkst,months,mdays,pos,weekdays};
+}
+// Compute in the calendar's own wall-clock dates; convert to instants only after filtering.
+function starts(first,from,rule,lo,hi,budget,onMissing) {
+  const seed=from.wall,stamp0=Math.floor(seed/DAY)*DAY,tod=seed-stamp0;
+  const d0=new Date(stamp0),y0=d0.getUTCFullYear(),m0=d0.getUTCMonth(),dom=d0.getUTCDate(),wd=d0.getUTCDay();
+  const {freq,interval,count,until,wkst,months,mdays,pos,weekdays}=rule;
+  const phase=freq==='WEEKLY'?stamp0-((wd-wkst+7)%7)*DAY:stamp0;
+  const limit=Math.min(hi,until+1);
+  const result=new Set();
+  if(from.ms>=limit)return result;
+  const period=(i)=>{
+    if(freq==='YEARLY')return Date.UTC(y0+i*interval,0,1);
+    if(freq==='MONTHLY')return Date.UTC(y0,m0+i*interval,1);
+    return phase+i*interval*(freq==='WEEKLY'?7:1)*DAY;
+  };
+  function match(t){
+    const d=new Date(t),mon=d.getUTCMonth(),day=d.getUTCDate(),dw=d.getUTCDay(),yr=d.getUTCFullYear();
+    if(months&&!months.has(mon+1))return false;
+    const n=new Date(Date.UTC(yr,mon+1,0)).getUTCDate();
+    if(mdays&&!mdays.has(day)&&!mdays.has(day-1-n))return false;
+    if(weekdays){
+      const byYear=freq==='YEARLY'&&!months;
+      const index=byYear?(t-Date.UTC(yr,0,1))/DAY+1:day;
+      const length=byYear?(Date.UTC(yr+1,0,1)-Date.UTC(yr,0,1))/DAY:n;
+      if(!weekdays.some(w=>w.weekday===dw&&(!w.nth||w.nth===Math.ceil(index/7)||w.nth===-Math.ceil((length+1-index)/7))))return false;
+    }
+    if(freq==='WEEKLY'&&!weekdays&&dw!==wd)return false;
+    if(['MONTHLY','YEARLY'].includes(freq)&&!mdays&&!weekdays&&day!==dom)return false;
+    if(freq==='YEARLY'&&!months&&!mdays&&!weekdays&&mon!==m0)return false;
+    return true;
+  }
+  let seen=0;
+  for(let i=0;;i++){
+    const left=period(i);
+    if(!Number.isFinite(left)||left+tod-DAY>=limit)break;
+    const dt=new Date(left);
+    const right=freq==='YEARLY'?Date.UTC(dt.getUTCFullYear()+1,0,1):
+      freq==='MONTHLY'?Date.UTC(dt.getUTCFullYear(),dt.getUTCMonth()+1,1):left+(freq==='WEEKLY'?7:1)*DAY;
+    if((budget.left-=(right-left)/DAY)<0)fail('日历规则规模过大，请精简源文件后重试');
+    let picks=[];
+    for(let t=left;t<right;t+=DAY)if(match(t))picks.push(t+tod);
+    if(pos)picks=picks.filter((_,n)=>pos.has(n+1)||pos.has(n-picks.length));
+    if(!i&&!picks.includes(seed))fail('首次日期与重复条件不一致，请在原日历中核对');
+    for(const wall of picks){
+      if(wall<seed||(!Number.isFinite(count)&&wall+DAY<lo))continue;
+      if(--budget.resolve<0)fail('时区换算次数过多，请精简源文件后再试');
+      const times=atWall(wall,from.zone);
+      if(!times.length){
+        const expected=wall-offsetAt(wall-DAY,from.zone);
+        if(expected>=lo&&expected<limit)onMissing(wall);
+        continue;
+      }
+      const ms=times[0];
+      if(ms>=limit||seen>=count)return result;
+      seen++;
+      if(ms>=lo)result.add(ms);
+      if(seen===count)return result;
+    }
+  }
+  return result;
+}
+const specialKeys=new Set(['RRULE','RDATE','EXDATE','EXRULE','RECURRENCE-ID']);
+function datesOn(c,key,allDay){
+  const result=new Set();
+  for(const prop of c.fields.filter(x=>x.key===key)){
+    if(prop.opts.VALUE?.toUpperCase()==='PERIOD')fail('暂不支持按时间段添加的 RDATE');
+    for(const value of prop.value.split(',')){
+      const when=moment({...prop,value});
+      if(when.allDay!==allDay)fail(key+' 和系列开始时间的类型不一致');
+      result.add(when.ms);
+      if(result.size>10000)fail('例外日期太多，请拆分日历');
+    }
+  }
+  return result;
+}
+function expandCalendar(parts,stats,win,reference=false) {
+  if(!win||!Number.isFinite(win.lo+win.hi)||win.lo>=win.hi||win.hi-win.lo>366*DAY)fail('请选择最多 366 天的有效范围');
+  const budget={left:2000000,resolve:80000},out=[],audit=[],byID=new Map(),overrides=new Map(),masters=[];
+  const uidOf=c=>single(c.fields,'UID')?.value.trim()||'';
+  const cancelled=c=>single(c.fields,'STATUS')?.value.toUpperCase()==='CANCELLED';
+  const plain=c=>c.fields.filter(p=>!specialKeys.has(p.key));
+  const lo=win.lo-(reference?90*MIN:0),hi=win.hi+(reference?90*MIN:0);
+  const relevant=(start,end)=>reference?(start<hi&&end>lo):(start>=lo&&start<hi);
+  const inWindow=ms=>ms>=win.lo&&ms<win.hi;
+  function put(r) {
+    if(!relevant(r.start,r.end))return;
+    if(out.length>=2000)fail('范围内超过 2,000 场，请缩小日期范围');
+    if(r.ambiguous)stats.ambiguous++;
+    out.push(r);
+  }
+  stats.series=0;stats.skips=0;stats.moves=0;stats.extra=0;
+  for(const c of parts){
+    const uid=uidOf(c),id=single(c.fields,'RECURRENCE-ID');
+    if(c.fields.some(p=>p.key==='EXRULE'))fail('暂不支持 EXRULE，请在原应用中展开');
+    if(id){
+      if(!uid||id.opts.RANGE||c.fields.some(p=>specialKeys.has(p.key)&&p.key!=='RECURRENCE-ID'))
+        fail('单次变更缺少系列编号或包含批量调整，无法可靠展开');
+      if(!overrides.has(uid))overrides.set(uid,[]);
+      overrides.get(uid).push(c);
+    }else{
+      masters.push(c);
+      if(uid)byID.set(uid,(byID.get(uid)||0)+1);
+    }
+  }
+  for(const uid of overrides.keys())if(byID.get(uid)!==1)fail('单次变更缺少唯一主日程，请将相关记录放在同一份 .ics 文件中');
+  for(const c of masters){
+    try{
+      const uid=uidOf(c),changes=overrides.get(uid)||[];
+      const repeating=changes.length>0||c.fields.some(p=>specialKeys.has(p.key));
+      if(repeating&&uid&&byID.get(uid)>1)fail('同一编号包含多个周期主日程，无法确定有效版本');
+      if(cancelled(c)){stats.cancelled++;continue;}
+      const base=event(plain(c),c.alarms,stats);
+      if(!repeating){put(base);continue;}
+      stats.series++;
+      const first=single(c.fields,'DTSTART',true),from=moment(first),law=single(c.fields,'RRULE');
+      const rule=law?parseRule(law.value,first,from):null;
+      const len=base.end-base.start;
+      const initial=rule?starts(first,from,rule,reference?lo-len-(base.nominalDays?2*DAY:0):lo,hi,budget,wall=>{
+        if(audit.length>=5000)fail('变更过多，请缩小范围');
+        stats.missing++;
+        audit.push({type:'跳时略过',at:wall-offsetAt(wall-DAY,base.zone),dest:null,wall,zone:base.zone,title:base.title});
+      }):new Set([from.ms]);
+      const omit=datesOn(c,'EXDATE',base.allDay),extra=datesOn(c,'RDATE',base.allDay);
+      const seriesID=ms=>uid?JSON.stringify(['series',uid,ms]):'';
+      const added=new Set();
+      for(const ms of extra)if(!initial.has(ms)){initial.add(ms);added.add(ms);}
+      const replaced=new Set();
+      function record(type,ms,dest=null) {
+        if(!inWindow(ms)&&(dest===null||!inWindow(dest)))return;
+        if(audit.length>=5000)fail('变更条目过多，请缩小日期范围');
+        audit.push({type,title:base.title,at:ms,dest,allDay:base.allDay});
+      }
+      for(const ch of changes){
+        const rid=moment(single(ch.fields,'RECURRENCE-ID',true)),ms=rid.ms;
+        if(rid.allDay!==base.allDay||replaced.has(ms))fail('同一场次存在多份变更或日期类型不一致');
+        replaced.add(ms);
+        if(cancelled(ch)){
+          if(inWindow(ms))stats.skips++;
+          record('取消',ms);continue;
+        }
+        const when=moment(single(ch.fields,'DTSTART',true));
+        if(when.allDay!==base.allDay)fail('不支持将单次活动从全天改为定时或反向修改');
+        const fields=plain(ch);
+        for(const key of ['SUMMARY','LOCATION','DESCRIPTION','TRANSP']){
+          const source=single(c.fields,key);
+          if(!single(fields,key)&&source)fields.push(source);
+        }
+        if(!single(fields,'DTEND')&&!single(fields,'DURATION'))fields.push(single(c.fields,'DURATION')||{key:'DURATION',value:'PT'+(len/1000)+'S',opts:{}});
+        const updated=event(fields,ch.alarms,stats);
+        if(updated.zone===base.zone)updated.initialOffset=base.initialOffset;
+        if(!ch.alarms.length)updated.reminders=base.reminders;
+        const moved=updated.start!==ms;
+        if(inWindow(ms)||inWindow(updated.start))stats.moves++;
+        record(moved?'改期':'变更',ms,updated.start);
+        put({...updated,uid:seriesID(ms),series:moved?'改期':'单次变更',original:ms});
+      }
+      for(const ms of initial) {
+        if(replaced.has(ms))continue;
+        if(omit.has(ms)){
+          if(inWindow(ms))stats.skips++;
+          record('排除',ms);continue;
+        }
+        if(added.has(ms)){
+          if(inWindow(ms))stats.extra++;
+          record('加场',ms);
+        }
+        const offset=offsetAt(ms,base.zone);
+        const ambiguous=(ms===base.start&&base.ambiguous)||atWall(ms+offset,base.zone).length>1;
+        put({...base,start:ms,end:endFor(ms,base),uid:seriesID(ms),series:added.has(ms)?'加场':'周期',ambiguous});
+      }
+    }catch(err){fail('第 '+c.index+' 条 · '+err.message);}
+  }
+  return {events:out.sort((a,b)=>a.start-b.start),stats,audit:audit.sort((a,b)=>a.at-b.at)};
+}
+const icalText = s=>s.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g,'').replace(/\\/g,'\\\\').replace(/\r\n?|\n/g,'\\n').replace(/[,;]/g,c=>'\\'+c);
+const icalTime = ms => new Date(ms).toISOString().slice(0,19).replace(/[-:]/g,'')+'Z';
+function fold(line) {
+  const enc = new TextEncoder();
+  let out='',n=0;
+  for (const ch of line) {
+    const bytes=enc.encode(ch).length;
+    if (n+bytes>75) {out+='\r\n '; n=1;}
+    out+=ch; n+=bytes;
+  }
+  return out;
+}
+
+const cities=new Map([
+  [BEIJING,'北京'],['UTC','协调世界时'],['America/New_York','纽约'],['America/Los_Angeles','洛杉矶'],
+  ['America/Chicago','芝加哥'],['America/Denver','丹佛'],['America/Toronto','多伦多'],['America/Vancouver','温哥华'],
+  ['America/Sao_Paulo','圣保罗'],['Europe/London','伦敦'],['Europe/Paris','巴黎'],['Europe/Berlin','柏林'],
+  ['Europe/Zurich','苏黎世'],['Europe/Moscow','莫斯科'],['Asia/Tokyo','东京'],['Asia/Seoul','首尔'],
+  ['Asia/Hong_Kong','香港'],['Asia/Singapore','新加坡'],['Asia/Bangkok','曼谷'],['Asia/Dubai','迪拜'],
+  ['Asia/Kolkata','新德里'],['Asia/Kathmandu','加德满都'],['Australia/Sydney','悉尼'],
+  ['Australia/Lord_Howe','豪勋爵岛'],['Pacific/Auckland','奥克兰'],['Pacific/Honolulu','檀香山'],
+  ['Asia/Shanghai','上海'],['Asia/Taipei','台北']
+]);
+function zoneCaption(key){
+  return cities.get(key)||({'Asia/Katmandu':'加德满都','Asia/Calcutta':'新德里'})[key]||key;
+}
+
+function populateZones(select,initial,compare=false){
+  if(compare)select.add(new Option('活动当地时间','source'));
+  const group=dom('optgroup');group.label='常用地区';
+  for(const [name,label] of cities){
+    if(compare&&name===BEIJING)continue;
+    try{zoneName(name);}catch{continue;}
+    group.append(new Option(label+' · '+name,name));
+  }
+  select.append(group);
+  if(typeof Intl.supportedValuesOf==='function'){
+    const other=dom('optgroup');other.label='更多地区';
+    for(const key of Intl.supportedValuesOf('timeZone')){
+      if(key.includes('/')&&!cities.has(key)&&!['Asia/Calcutta','Asia/Katmandu'].includes(key))other.append(new Option(key,key));
+    }
+    select.append(other);
+  }
+  select.value=initial;
+}
+
+const STEP=15*MIN,PER_DAY=96,SPANS=[1,3,7,14,28],LENGTHS=[15,30,45,60,90,120,180];
+const weekNames=['日','一','二','三','四','五','六'];
+let floatingZone=BEIJING;
+function rangeOf(from,days){
+  if(!SPANS.includes(days)||typeof from!=='string'||!/^20\d\d-\d\d-\d\d$/.test(from))fail('请选择 2000 至 2099 年的有效日期');
+  const {lo}=windowFor(from,from);
+  return {from,days,lo,hi:lo+days*DAY,size:days*PER_DAY};
+}
+function makePerson(name){
+  return {name,zone:BEIJING,week:[1,2,3,4,5],ranges:[[540,720],[810,1080]],off:[],pad:0,files:[]};
+}
+function parseOwned(body,win,zone){
+  const prior=floatingZone;
+  try{
+    floatingZone=zoneName(zone);
+    return readCalendar(body,{lo:win.lo-2*DAY,hi:win.hi+2*DAY},true);
+  }finally{floatingZone=prior;}
+}
+function intervals(mask,lo,split=false){
+  const slots=[];
+  for(let i=0;i<mask.length;){
+    if(!mask[i]){i++;continue;}
+    const a=i++;
+    while(i<mask.length&&mask[i]&&(!split||i%PER_DAY))i++;
+    slots.push([lo+a*STEP,lo+i*STEP]);
+  }
+  return slots;
+}
+function writeCard(win,slots){
+  const payload=JSON.stringify({format:'Daymark-Free-1',from:win.from,days:win.days,
+    slots:slots.map(([a,b])=>[iso(a),iso(b)])},null,2);
+  readCard(payload);
+  return payload;
+}
+function readCard(text){
+  if(typeof text!=='string'||text.length>262144)fail('空闲卡文件过大');
+  let d;
+  try{d=JSON.parse(text.replace(/^\ufeff/,''));}catch{fail('无法读取 JSON，请选择本工具生成的空闲卡');}
+  if(!d||d.format!=='Daymark-Free-1'||Object.keys(d).sort().join('|')!=='days|format|from|slots'||!Array.isArray(d.slots))fail('请使用本工具导出的空闲卡');
+  const win=rangeOf(d.from,d.days);
+  if(!d.slots.length||d.slots.length>win.size)fail('空闲卡没有有效时段或条目过多');
+  let last=win.lo;
+  const slots=d.slots.map(r=>{
+    if(!Array.isArray(r)||r.length!==2)fail('空闲卡的起止格式不正确');
+    const [a,b]=r.map(s=>{
+      if(typeof s!=='string'||s.length!==24)fail('空闲卡中的时间格式有误');
+      const ms=Date.parse(s);
+      if(!Number.isFinite(ms)||iso(ms)!==s||ms%STEP)fail('空闲卡时间须对齐 15 分钟');
+      return ms;
+    });
+    if(a<last||a>=b||b>win.hi)fail('空闲卡的时间重叠、逆序或超出范围');
+    last=b;
+    return [a,b];
+  });
+  return {...win,slots};
+}
+function validatePerson(p){
+  if(!p.name?.trim()||p.name.length>24)fail('请填写 1 至 24 个字的称呼');
+  if(p.card)return;
+  if(!p.week.length)fail('请至少选择一个星期几');
+  if(!p.ranges.length||p.ranges.length>2||p.ranges.some(r=>r.length!==2||r.some(m=>!Number.isInteger(m)||m<0||m>=1440||m%15)))fail('可约时段请用 15 分钟的整倍数');
+  if(![0,5,10,15,30,45,60].includes(p.pad))fail('预留时间无效');
+}
+function availability(p,win,now){
+  validatePerson(p);
+  const zone=zoneName(p.zone),mask=new Uint8Array(win.size),notices=[];
+  let busyCount=0;
+  const first=Math.max(0,Math.ceil((now-win.lo)/STEP));
+  if(p.card){
+    for(const [a,b] of p.card.slots){
+      const l=Math.max(first,(a-win.lo)/STEP),r=Math.min(win.size,(b-win.lo)/STEP);
+      if(r>l)mask.fill(1,l,r);
+    }
+    if(p.card.lo>win.lo||p.card.hi<win.hi)notices.push('空闲卡未覆盖全部日期，未列出时段均按不可约处理。');
+    return {p,zone,mask,notices,busyCount};
+  }
+  const chosenDays=new Set(p.week),off=new Set(p.off.map(s=>Math.floor(Date.parse(s+'T00:00:00Z')/DAY)));
+  const blocked=new Uint8Array(win.size);
+  const minDay=Math.floor(win.lo/DAY)-2,maxDay=Math.ceil(win.hi/DAY)+2;
+  for(const f of p.files){
+    let data;
+    try{data=parseOwned(f.body,win,zone);}catch(err){fail(f.name+' · '+err.message);}
+    const {events,stats}=data;
+    if(stats.floating)notices.push('无时区时间按'+zoneCaption(p.zone)+'当地时间计算。');
+    if(stats.embedded)notices.push('按浏览器时区数据计算，未读取内嵌 VTIMEZONE 规则。');
+    if(stats.ambiguous)notices.push('遇到夏令时回拨，重复钟点按首次计算。');
+    if(stats.missing)notices.push('周期中的跳时时刻已按当地时区略过。');
+    if(events.some(e=>e.alias))notices.push('Windows 时区名按对应的代表城市计算。');
+    for(const e of events){
+      if(e.free)continue;
+      if(e.allDay){
+        const a=Math.floor((e.start+ZONE)/DAY),b=Math.floor((e.end+ZONE)/DAY);
+        let visible=false;
+        for(let i=Math.max(a,minDay);i<Math.min(b,maxDay);i++){
+          off.add(i);
+          if((i+1)*DAY>win.lo+offsetAt(win.lo,zone)&&i*DAY<win.hi+offsetAt(win.hi-1,zone))visible=true;
+        }
+        if(visible)busyCount++;
+      }else{
+        // Exclude every grid cell touched by a busy event, including partial minutes.
+        const l=Math.max(0,Math.floor((e.start-p.pad*MIN-win.lo)/STEP));
+        const r=Math.min(win.size,Math.ceil((e.end+p.pad*MIN-win.lo)/STEP));
+        if(r>l){blocked.fill(1,l,r);busyCount++;}
+      }
+    }
+  }
+  for(let i=first;i<mask.length;i++){
+    if(blocked[i])continue;
+    const t=win.lo+i*STEP,wall=t+offsetAt(t,zone);
+    const day=Math.floor(wall/DAY),minute=(wall-day*DAY)/MIN,dow=(day+4)%7;
+    if(off.has(day))continue;
+    const today=chosenDays.has(dow),previous=chosenDays.has((dow+6)%7);
+    for(const [a,b] of p.ranges){
+      // Overnight periods are attributed to their start weekday. Full-day absences use the civil date.
+      if((today&&minute>=a&&(a>=b||minute<b))||(previous&&a>=b&&minute<b)){mask[i]=1;break;}
+    }
+  }
+  return {p,zone,mask,notices:[...new Set(notices)],busyCount};
+}
+function plan(settings,people,now=Date.now()){
+  const win=rangeOf(settings.from,settings.days);
+  if(!LENGTHS.includes(settings.duration))fail('时长选项无效');
+  if(!people.length||people.length>8)fail('可同时比较 1 至 8 人');
+  if(people.reduce((n,p)=>n+(p.files||[]).reduce((v,f)=>v+f.body.length,0),0)>24*1024*1024)fail('日历总量过大，请分批处理');
+  const rows=people.map(p=>{
+    try{return availability(p,win,now);}catch(err){fail(p.name+' · '+err.message);}
+  });
+  const levels=new Uint8Array(win.size);
+  for(const r of rows)for(let i=0;i<win.size;i++)levels[i]+=r.mask[i];
+  const common=levels.map(n=>Number(n===rows.length));
+  const blocks=intervals(common,win.lo),fits=new Uint8Array(win.size),starts=[];
+  const perDay=Array.from({length:win.days},()=>[]);
+  let longest=0;
+  const len=settings.duration*MIN;
+  for(const [a,b] of blocks){
+    longest=Math.max(longest,(b-a)/MIN);
+    if(b-a<len)continue;
+    fits.fill(1,(a-win.lo)/STEP,(b-win.lo)/STEP);
+    for(let at=a;at+len<=b;at+=STEP){
+      starts.push(at);
+      perDay[Math.floor((at-win.lo)/DAY)].push(at);
+    }
+  }
+  return {win,len,rows,levels,common,blocks,fits,starts,perDay,longest};
+}
+function localSpan(a,b,zone){
+  const off=offsetAt(a,zone),endOff=offsetAt(b,zone);
+  const x=a+off,y=b+endOff;
+  return wallText(x)+' – '+wallText(y,Math.floor(x/DAY)!==Math.floor(y/DAY))+' · '+offsetLabel(off)+(off===endOff?'':' → '+offsetLabel(endOff));
+}
+function meeting(start,len,title){
+  if(!Number.isSafeInteger(start)||start%STEP||!LENGTHS.includes(len/MIN))fail('请重新选择会议时间');
+  const clean=title.trim()||'待确认的约见';
+  if(clean.length>90)fail('标题过长');
+  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Daymark//MeetWindow 1.0//ZH','CALSCALE:GREGORIAN','BEGIN:VEVENT',
+    'UID:'+crypto.randomUUID()+'@meetwindow.local','DTSTAMP:'+icalTime(Date.now()),
+    'DTSTART:'+icalTime(start),'DTEND:'+icalTime(start+len),'STATUS:TENTATIVE','SUMMARY:'+icalText(clean),'END:VEVENT','END:VCALENDAR',''];
+  return lines.map(fold).join('\r\n');
+}
+const $=s=>document.getElementById(s);
+const dom=(tag,text='',cls='')=>{const el=document.createElement(tag);el.className=cls;if(text!=='')el.textContent=text;return el;};
+const group=(cls,...parts)=>{const d=dom('div','',cls);d.append(...parts);return d;};
+const msg=s=>dom('p',s),btn=(s,fn,cls='',id='')=>{const b=dom('button',s,cls);b.type='button';b.onclick=fn;if(id)b.id=id;return b;};
+const field=(s,node)=>{const l=dom('label',s,'field');l.append(node);return l;};
+const input=(id,type,value)=>{const node=dom('input');node.type=type;node.id=id;node.value=value;return node;};
+const minutes=n=>pad(Math.floor(n/60))+':'+pad(n%60);
+const wd=t=>'周'+weekNames[new Date(t+ZONE).getUTCDay()];
+const dayName=t=>date(t).slice(5).replace('-','/')+' '+wd(t);
+const bjSpan=(a,b)=>date(a)+' '+wd(a)+' '+clock(a)+' – '+(date(a)===date(b)?'':date(b)+' ')+clock(b);
+function notice(s='',bad=false){
+  $('status').hidden=!s;$('status').className=bad?'bad':'';$('status').textContent=s;
+}
+function alertText(s=''){$('alert').hidden=!s;$('alert').textContent=s;}
+function closeDialog(){$('dialog').close();}
+function modal(title,...items){
+  $('caption').textContent=title;$('content').replaceChildren(...items);
+  alertText();if(!$('dialog').open)$('dialog').showModal();$('dialog').scrollTop=0;
+}
+$('close').onclick=closeDialog;
+function download(name,body,type){
+  const a=dom('a');a.href=URL.createObjectURL(new Blob([body],{type:type+';charset=utf-8'}));
+  a.download=name;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),12000);
+}
+function nextMonday(){
+  const t=midnight(Date.now());
+  return t+(7-(new Date(t+ZONE).getUTCDay()+6)%7)*DAY;
+}
+function example(){
+  const start=nextMonday(),people=['小林','阿澈','晓月'].map(makePerson);
+  const zones=[BEIJING,'Europe/London','Asia/Tokyo'];
+  const hours=[[1020,1320],[540,1080],[1080,1380]];
+  const taken=[[[0,18,0,45],[2,18,30,120]],[[1,17,0,105],[3,17,0,180]],[[0,20,15,60],[2,17,0,60],[4,19,0,90]]];
+  for(const [i,p] of people.entries()){
+    p.zone=zones[i];p.ranges=[hours[i]];
+    const body=['BEGIN:VCALENDAR','VERSION:2.0'];
+    for(const [d,h,m,dur] of taken[i]){
+      body.push('BEGIN:VEVENT','SUMMARY:示例占用','DTSTART:'+icalTime(start+d*DAY+(h*60+m)*MIN),'DURATION:PT'+dur+'M','END:VEVENT');
+    }
+    body.push('END:VCALENDAR');
+    p.files=[{name:'示例日程.ics',body:body.join('\n')}];
+  }
+  return {cfg:{from:date(start),days:7,duration:60},people};
+}
+const own={cfg:{from:date(Date.now()),days:7,duration:60},people:[makePerson('我')]};
+let sample=true,state=example(),result,day=0,picks=[],reading=false;
+function controls(){
+  for(const key of ['from','days','duration'])$(key).value=state.cfg[key];
+  $('switch').textContent=sample?'用我的日程':'查看三人示例';
+  $('switch').className=sample?'primary':'';
+  $('mode').hidden=!sample;
+  $('add').hidden=sample;$('import').hidden=sample;
+  $('add').disabled=$('import').disabled=state.people.length>=8;
+  $('cardHint').textContent=sample?'这里是虚构的日程。点击「用我的日程」添加自己的日历或导入对方的空闲卡。':'编辑参与人可添加 .ics，或直接填写作息。对方只需提供本工具导出的空闲卡。';
+}
+function update(cfg=state.cfg,people=state.people,preselect=false){
+  const next=plan(cfg,people);
+  state.cfg=cfg;state.people=people;result=next;controls();
+  const index=result.perDay.findIndex(x=>x.length);
+  day=index<0?0:index;picks=preselect&&result.starts.length?[result.starts[0]]:[];
+  notice();drawAll();
+}
+function switchMode(){
+  if(reading)return;
+  const before=state;
+  sample=!sample;state=sample?example():own;
+  try{update(state.cfg,state.people,sample);}
+  catch(e){state=before;sample=!sample;controls();notice(e.message,true);}
+}
+$('switch').onclick=switchMode;
+function settings(){
+  if(reading){controls();return;}
+  const cfg={from:$('from').value,days:+$('days').value,duration:+$('duration').value};
+  try{update(cfg);}
+  catch(e){controls();notice(e.message+'。已保留上次结果。',true);}
+}
+for(const key of ['from','days','duration'])$(key).onchange=settings;
+$('today').onclick=()=>{$('from').value=date(Date.now());settings();};
+$('monday').onclick=()=>{$('from').value=date(nextMonday());settings();};
+function human(n){
+  return n<60?n+' 分钟':Math.floor(n/60)+' 小时'+(n%60?' '+n%60+' 分钟':'');
+}
+function drawAll(){
+  $('nPeople').textContent=state.people.length+' / 8';
+  $('people').replaceChildren();
+  for(const [i,r] of result.rows.entries()){
+    const p=r.p,el=dom('div','','person');
+    const name=dom('strong',p.name);
+    const edit=btn(sample?'试调':'编辑',()=>openEditor(i),'link edit');
+    edit.setAttribute('aria-label',(sample?'试调':'编辑')+p.name);
+    el.append(group('personTop',dom('span',Array.from(p.name)[0],'avatar'),name,edit));
+    if(p.card){
+      el.append(msg('空闲卡 · '+p.card.from+' 起 '+p.card.days+' 天'));
+      el.append(msg('对照时间 · '+zoneCaption(p.zone)));
+    }else{
+      el.append(msg(zoneCaption(p.zone)+' · '+p.ranges.map(([l,h])=>minutes(l)+'–'+(l>=h?'次日':'')+minutes(h)).join(' / ')));
+      const week=p.week.length===7?'每天':p.week.length===5&&[1,2,3,4,5].every(x=>p.week.includes(x))?'周一至周五':'周'+[1,2,3,4,5,6,0].filter(n=>p.week.includes(n)).map(n=>weekNames[n]).join('、');
+      el.append(msg(week+(p.pad?' · 前后留 '+p.pad+' 分钟':'')+(p.off.length?' · 已排除 '+p.off.length+' 天':'')));
+    }
+    const note=p.card?(r.mask.some(Boolean)?'仅含已选时段':'范围内无空档'):p.files.length?p.files.length+' 份日历 · '+r.busyCount+' 项占用':'仅按作息';
+    const bottom=group('between',dom('span',note,'muted'));
+    if(!p.card){
+      const save=btn('导出空闲卡',()=>openCard(i),'link saveCard');
+      save.disabled=!r.mask.some(Boolean);bottom.append(save);
+    }else if(p.card.from!==state.cfg.from||p.card.days!==state.cfg.days){
+      bottom.append(btn('转到卡片日期',()=>{$('from').value=p.card.from;$('days').value=p.card.days;settings();},'link useDates'));
+    }
+    el.append(bottom);
+    if(r.notices.length)el.append(dom('div',r.notices.join(' '),'notice'));
+    $('people').append(el);
+  }
+  const n=result.perDay.filter(d=>d.length).length,total=state.people.length;
+  $('headline').textContent=n?n+' 天可约，最长连续 '+human(result.longest):'暂时没有合适的时间';
+  $('sub').textContent=total+' 人 · '+(n?'点击日期挑选开始时间，每格 15 分钟。':result.longest?'最长重叠 '+human(result.longest)+'，可尝试缩短约见时长。':'请检查日期、作息和空闲卡的覆盖范围。');
+  $('dates').replaceChildren();
+  for(let d=0;d<result.win.days;d++){
+    const t=result.win.lo+d*DAY,slots=result.perDay[d];
+    const b=btn('',()=>{day=d;drawChoices();},'day'+(slots.length?'':' empty'));
+    b.setAttribute('aria-label',date(t)+' '+wd(t)+'，'+slots.length+' 个可选起点');
+    const track=dom('span','','track');
+    const status=i=>result.fits[i]?'fit':result.common[i]?'short':result.levels[i]?'partial':'';
+    let x=0;
+    while(x<PER_DAY){
+      const cls=status(d*PER_DAY+x),l=x++;
+      while(x<PER_DAY&&cls===status(d*PER_DAY+x))x++;
+      if(!cls)continue;
+      const bar=dom('i','',cls);bar.style.left=(100*l/PER_DAY)+'%';bar.style.width=(100*(x-l)/PER_DAY)+'%';
+      bar.title=minutes(l*15)+' – '+minutes(x*15)+' · '+({fit:'全员可约',short:'时长不足',partial:'部分人有空'})[cls];
+      track.append(bar);
+    }
+    b.append(dom('span',dayName(t)),track,dom('span',slots.length||'—'));
+    $('dates').append(b);
+  }
+  $('dates').scrollTop=day>6?Math.max(0,(day-2)*$('dates').firstChild.offsetHeight):0;
+  drawChoices();
+}
+function toggle(t){
+  if(picks.includes(t))picks=picks.filter(a=>a!==t);
+  else if(picks.length<3)picks.push(t);
+  else{ $('summary').textContent='最多选 3 个，请先移除一个。';return; }
+  picks.sort((a,b)=>a-b);drawChoices();
+}
+function drawChoices(){
+  for(const [i,b] of [...$('dates').children].entries())b.setAttribute('aria-pressed',String(i===day));
+  const t=result.win.lo+day*DAY;
+  $('dayTitle').textContent=dayName(t)+' · 选择开始时间';
+  $('choices').replaceChildren();$('selected').replaceChildren();
+  for(const ms of result.perDay[day]){
+    const b=btn(clock(ms),()=>toggle(ms));
+    b.title=bjSpan(ms,ms+result.len);b.setAttribute('aria-pressed',String(picks.includes(ms)));
+    $('choices').append(b);
+  }
+  if(!result.perDay[day].length)$('choices').append(msg('这一天没有可选的起点。可查看其他日期或调整时长。'));
+  for(const ms of picks){
+    const end=ms+result.len;
+    const row=group('pick',group('between',dom('strong',bjSpan(ms,end)+' 北京'),btn('移除',()=>toggle(ms),'link')));
+    for(const r of result.rows){
+      if(r.zone===BEIJING)continue;
+      row.append(msg(r.p.name+' · '+zoneCaption(r.p.zone)+'　'+localSpan(ms,end,r.zone)));
+    }
+    $('selected').append(row);
+  }
+  $('summary').textContent='已选 '+picks.length+' / 3 · '+human(state.cfg.duration);
+  $('clear').disabled=$('proposal').disabled=$('reserve').disabled=!picks.length;
+}
+$('clear').onclick=()=>{picks=[];drawChoices();};
+function timePicker(value){
+  const s=dom('select');
+  for(let n=0;n<1440;n+=15)s.add(new Option(minutes(n),n));
+  s.value=String(value);return s;
+}
+async function readText(file){
+  try{return new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());}
+  catch{fail(file.name+' 读取失败，请选择 UTF-8 文件。');}
+}
+function openEditor(index){
+  if(reading)return;
+  const fresh=index===state.people.length;
+  const p=fresh?makePerson('伙伴 '+(index+1)):state.people[index];
+  const name=input('who','text',p.name);name.maxLength=24;
+  const zone=dom('select');zone.id='zone';populateZones(zone,p.zone);
+  const parts=[group('fields',field('称呼',name),field(p.card?'对照时区（仅显示）':'作息时区',zone))];
+  const days=new Set(p.week),windows=p.ranges.map(x=>[...x]),excluded=new Set(p.off),files=[...p.files];
+  const padding=dom('select');padding.id='pad';
+  for(const n of [0,5,10,15,30,45,60])padding.add(new Option(n?n+' 分钟':'不预留',n));
+  padding.value=p.pad;
+  let loading=false;
+  const save=btn('保存并重算',()=>{
+    if(loading)return;
+    const person={...p,name:name.value.trim(),zone:zone.value,week:[...days],ranges:windows,off:[...excluded],pad:+padding.value,files};
+    const next=[...state.people];next[index]=person;
+    try{update(state.cfg,next);closeDialog();}
+    catch(e){alertText(e.message+'。原设置保持不变。');}
+  },'primary','savePerson');
+  if(p.card){
+    parts.push(msg('空闲卡只含明确列出的时间。称呼和对照时区仅用于本页，修改它们不会移动卡片上的空档。'));
+  }else{
+    const week=group('days');
+    for(const d of [1,2,3,4,5,6,0]){
+      const b=btn('周'+weekNames[d],()=>{
+        if(days.has(d))days.delete(d);else days.add(d);
+        b.setAttribute('aria-pressed',String(days.has(d)));
+      });
+      b.setAttribute('aria-pressed',String(days.has(d)));week.append(b);
+    }
+    const times=group('ranges');
+    function refreshWindows(){
+      times.replaceChildren();
+      for(const [i,r] of windows.entries()){
+        const a=timePicker(r[0]),b=timePicker(r[1]),mid=dom('span',r[1]<=r[0]?'至次日':'至','muted');
+        a.setAttribute('aria-label','第 '+(i+1)+' 段开始');b.setAttribute('aria-label','第 '+(i+1)+' 段结束');
+        a.onchange=b.onchange=()=>{r[0]=+a.value;r[1]=+b.value;mid.textContent=r[1]<=r[0]?'至次日':'至';};
+        const row=group('line',a,mid,b);
+        if(windows.length>1)row.append(btn('移除',()=>{windows.splice(i,1);refreshWindows();},'link removeRange'));
+        times.append(row);
+      }
+      if(windows.length===1)times.append(btn('＋ 第二段',()=>{windows.push([1080,1260]);refreshWindows();},'link'));
+    }
+    refreshWindows();
+    const dateOff=input('exclude','date','');dateOff.min='2000-01-01';dateOff.max='2100-01-31';
+    dateOff.setAttribute('aria-label','要排除的当地日期');
+    const exceptions=group('line');
+    function showExcept(){
+      exceptions.replaceChildren(...[...excluded].sort().map(s=>btn(s+' ×',()=>{excluded.delete(s);showExcept();},'link')));
+      exceptions.hidden=!excluded.size;
+    }
+    const block=btn('排除当天',()=>{
+      if(!dateOff.value||!dateOff.validity.valid){alertText('先选择要排除的日期。');return;}
+      excluded.add(dateOff.value);showExcept();alertText();dateOff.value='';
+    },'','blockDate');
+    showExcept();
+    parts.push(dom('h3','可约时间 · 按当地作息'),week,times,
+      msg('结束不晚于开始时，算到次日。跨夜时段按起始星期选择。'),
+      group('line',dateOff,block),exceptions,
+      group('between',dom('h3','避开已有日程'),group('line',dom('span','会议前后各留','muted'),padding)));
+    padding.setAttribute('aria-label','会议前后各留');
+    if(sample)parts.push(msg('当前使用虚构日历。退出示例后可导入自己的文件。'));
+    else{
+      const list=dom('div'),picker=input('ics','file','');picker.hidden=true;picker.accept='.ics';picker.multiple=true;
+      const add=btn('＋ 添加 .ics',()=>picker.click(),'','pickFile');
+      function displayFiles(){
+        list.replaceChildren(...files.map((f,i)=>group('fileRow',dom('span',f.name),btn('移除',()=>{files.splice(i,1);displayFiles();},'link'))));
+        list.hidden=!files.length;
+      }
+      displayFiles();
+      picker.onchange=async()=>{
+        const incoming=[...picker.files];picker.value='';
+        if(!incoming.length||loading)return;
+        loading=save.disabled=add.disabled=true;alertText();
+        const freshFiles=[];
+        try{
+          if(incoming.length+files.length>6)fail('每人最多添加 6 份日历。');
+          if(incoming.some(f=>f.size>6*1024*1024||!/\.ics$/i.test(f.name)))fail('仅支持每份不超过 6 MB 的 .ics 文件。');
+          if(incoming.reduce((n,f)=>n+f.size,0)+files.reduce((n,f)=>n+f.size,0)>12*1024*1024)fail('每人日历总量最多 12 MB。');
+          for(const f of incoming)freshFiles.push({name:f.name,body:await readText(f),size:f.size});
+          if(!picker.isConnected)return;
+          files.push(...freshFiles);displayFiles();
+        }catch(e){if(picker.isConnected)alertText(e.message);}
+        finally{loading=add.disabled=save.disabled=false;}
+      };
+      parts.push(group('line',add,picker,msg('可选，支持多份 .ics 文件。')),list);
+    }
+    parts.push(msg('全天活动按当地日期占用。未标时区的日程按这里选择的时区计算。'));
+  }
+  const actions=group('buttons',btn('取消',closeDialog),save);
+  if(!fresh&&state.people.length>1)actions.prepend(btn('从本页移除',()=>{
+    try{update(state.cfg,state.people.filter((_,i)=>i!==index));closeDialog();}
+    catch(e){alertText(e.message);}
+  },'link quiet','removePerson'));
+  modal(fresh?'添加参与人':sample?'试调示例作息':'编辑参与人',...parts,actions);
+}
+$('add').onclick=()=>openEditor(state.people.length);
+$('import').onclick=()=>$('cards').click();
+$('cards').onchange=async()=>{
+  const files=[...$('cards').files];$('cards').value='';
+  if(!files.length||reading||sample)return;
+  const next=[...state.people];
+  reading=true;$('switch').disabled=$('import').disabled=$('add').disabled=true;
+  try{
+    if(next.length+files.length>8)fail('合计最多 8 人。');
+    for(const f of files){
+      if(!/\.json$/i.test(f.name)||f.size>262144)fail('请选择本工具导出的 JSON 空闲卡，单份不超过 256 KB。');
+      const card=readCard(await readText(f));
+      next.push({...makePerson('伙伴 '+(next.length+1)),card});
+    }
+    update(state.cfg,next);
+    notice('已添加 '+files.length+' 张空闲卡。可编辑称呼和对照时区，或转到卡片日期。');
+  }catch(e){notice(e.message+' 本批没有导入，已保留原安排。',true);}
+  finally{reading=false;$('switch').disabled=false;controls();}
+};
+function openCard(index){
+  const r=result.rows[index],w=result.win;
+  const mask=r.mask.map((yes,i)=>Number(yes&&w.lo+i*STEP>=Date.now()));
+  const slots=intervals(mask,w.lo,true);
+  const times=slots.map(x=>[...x]);
+  const list=group('cardRows'),checks=[],count=msg('');
+  const save=btn('保存空闲卡',()=>{
+    const selected=times.filter((_,i)=>checks[i].checked);
+    if(!selected.length){alertText('请选择希望公开的时段。');return;}
+    try{
+      const payload=writeCard(w,selected);
+      download((sample?'示例-':'')+'空闲卡-'+w.from+'.json',payload,'application/json');
+      closeDialog();notice('空闲卡已在本机生成，含 '+selected.length+' 段时间。不会自动发送。');
+    }catch(e){alertText(e.message);}
+  },'primary','saveCard');
+  function refresh(){
+    const n=checks.filter(c=>c.checked).length;
+    count.textContent='已选 '+n+' / '+slots.length+' 段';save.disabled=!n;
+  }
+  for(const [i,[a,b]] of slots.entries()){
+    const box=input('slot'+i,'checkbox','');box.checked=true;box.onchange=refresh;checks.push(box);
+    const label=dom('label','','line'),caption=dom('span',bjSpan(a,b));
+    label.append(box,caption);
+    const row=group('between',label);list.append(row);
+    if(b-a>STEP){
+      const split=group('line');split.hidden=true;
+      const toggle=btn('调整',()=>{
+        if(!split.children.length){
+          const start=dom('select'),end=dom('select');
+          start.setAttribute('aria-label','公开起点');end.setAttribute('aria-label','公开终点');
+          for(let t=a;t<b;t+=STEP)start.add(new Option(clock(t),t));
+          for(let t=a+STEP;t<=b;t+=STEP)end.add(new Option(date(t)!==date(a)?'次日 00:00':clock(t),t));
+          end.value=b;
+          function trim(){
+            if(+end.value<=+start.value)end.value=+start.value+STEP;
+            for(const o of end.options)o.disabled=+o.value<=+start.value;
+            times[i]=[+start.value,+end.value];
+            caption.textContent=bjSpan(...times[i]);
+          }
+          start.onchange=end.onchange=trim;
+          split.append(start,dom('span','至'),end);
+        }
+        split.hidden=!split.hidden;toggle.textContent=split.hidden?'调整':'收起';
+      },'link trim');
+      row.append(toggle);list.append(split);
+    }
+  }
+  const all=value=>{for(const c of checks)c.checked=value;refresh();};
+  refresh();
+  modal((sample?'示例 · ':'')+r.p.name+'的空闲卡',
+    msg('以下是此人自己的可约时间，按北京时间分日显示。可取消勾选，或用「调整」只公开其中一段。'),
+    dom('div','文件仅含格式版本、查询日期范围和勾选的 UTC 时间段。对方仍可能据此推测你的作息，请先核对。','notice'),
+    group('between',count,group('actions',btn('全选',()=>all(true),'link'),btn('全不选',()=>all(false),'link','uncheck'))),
+    list,group('buttons',btn('取消',closeDialog),save));
+}
+function chosenValid(){
+  if(!picks.length||picks.some(t=>t<Date.now()||!result.starts.includes(t))){
+    notice('有备选已过期，请重新选择时间。',true);return false;
+  }
+  return true;
+}
+$('proposal').onclick=()=>{
+  if(!chosenValid())return;
+  const area=dom('textarea');area.readOnly=true;area.id='draft';area.rows=10;area.setAttribute('aria-label','约时间文案');
+  const list=[(sample?'【示例】':'')+'想约 '+human(state.cfg.duration)+'，以下时间你看哪个方便？'];
+  const zones=new Map(result.rows.filter(r=>r.zone!==BEIJING).map(r=>[r.zone,zoneCaption(r.p.zone)]));
+  for(const [i,a] of picks.entries()){
+    list.push('','方案 '+(i+1)+'　北京 '+bjSpan(a,a+result.len));
+    for(const [zone,label] of zones)list.push(label+' '+localSpan(a,a+result.len,zone));
+  }
+  area.value=list.join('\n');
+  const copy=btn('复制文案',async()=>{
+    area.select();
+    try{await navigator.clipboard.writeText(area.value);copy.textContent='已复制';}
+    catch{area.focus();area.select();alertText('浏览器未开放复制权限。已选中文案，可按 Ctrl+C 或使用系统复制。');}
+  },'primary','copyText');
+  modal('邀约文案',msg('文案列出所选时间和对照时区，未包含姓名、日历内容或文件名。请自行确认后使用。'),area,group('buttons',copy));
+};
+$('reserve').onclick=()=>{
+  if(!chosenValid())return;
+  const sel=dom('select');sel.id='chooseSlot';
+  for(const t of picks)sel.add(new Option(bjSpan(t,t+result.len),t));
+  const title=input('meetingTitle','text',sample?'示例约见':'待确认的约见');title.maxLength=90;
+  const save=btn('下载 .ics',()=>{
+    const t=+sel.value;
+    try{
+      if(t<Date.now()||!picks.includes(t))fail('该时间已失效，请重新选择。');
+      download('约见-'+date(t)+'-'+clock(t).replace(':','')+'.ics',meeting(t,result.len,title.value),'text/calendar');
+      closeDialog();notice('已生成一个待确认的日历文件，尚未写入日历。');
+    }catch(e){alertText(e.message);}
+  },'primary','saveEvent');
+  modal('保存一个备选时间',field('起止时间 · 北京',sel),field('日程标题',title),
+    msg('下载单次待确认日程，不含参与人和邀请信息。不会自动导入、发送或设置提醒。'),group('buttons',save));
+};
+$('help').onclick=()=>modal('怎样找共同空档',
+  dom('h3','1　从你自己的时间开始'),msg('点击「用我的日程」，编辑「我」的时区、每周可约时段和需要排除的日期。可以只用作息，也能添加日历。设置改变后重新选择备选时间。'),
+  dom('h3','2　加入其他人'),msg('最多比较 8 人。有对方作息时直接添加参与人。对方也可以在自己的设备上打开同一工具，选相同的日期范围，导出自己的 JSON 空闲卡。只有勾选的时间能约。导入后可设对照时区。'),
+  dom('h3','3　挑选 1 到 3 个时间'),msg('日期和起点按北京时间显示，只列当前计算时尚未开始、完整落在查询范围内的时间。可跨午夜，时长按实际经过的分钟计算。折返的钟点用 UTC 偏移区分。备选之间允许重叠，请从中选一个。'),
+  dom('h3','文件与限制'),msg('限 UTF-8 普通事件日历，每人最多 6 份、合计 12 MB，单份 6 MB。支持常见日、周、月、年周期及单次变更。每份最多 2,000 个事件，展开后每份最多 2,000 场。标为空闲或已取消的事件不占用时间。'),
+  msg('按浏览器地区时区数据计算，支持部分 Windows 时区名。忽略文件内 VTIMEZONE 自定义规则。未标时区按参与人当地时间解释，重复钟点取第一次。跳时中不存在的周期场次会略过，明确指定无效时间会阻止导入。'),
+  msg('所有输入只在本次页面内使用。空闲卡会透露可约时间与日期范围。生成文案和文件后由你决定是否分享。'));
+update(state.cfg,state.people,true);</script></body></html>

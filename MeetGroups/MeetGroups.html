@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';base-uri 'none';form-action 'none';style-src 'unsafe-inline';script-src 'unsafe-inline'">
+<title>分场助手 · DAYMARK</title><style>:root{--ink:#183337;--teal:#076555;--mint:#167b66;--mid:#506968;--line:#d8e3dd;--page:#f4f7f4;--wash:#e5f4ed;--warm:#995312;--paper:#fff;--bad:#9c3624}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.6 system-ui,"Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums}
+main{margin:auto;width:min(1140px,93%);padding-bottom:24px}
+h1,h2,h3,p{margin:0;overflow-wrap:anywhere}
+h1{font-size:clamp(28px,4vw,36px);line-height:1.3;letter-spacing:-.7px}
+h2{font-size:18px;line-height:1.5}h3{font-size:16px}
+p,.muted,small,footer{font-size:14px;color:var(--mid);overflow-wrap:anywhere}
+button,input,select,textarea{font:inherit;font-size:14px;min-width:0;max-width:100%;border:1px solid #c5d5cd;border-radius:9px;background:white;color:inherit;padding:9px 12px}
+input,textarea,select{width:100%}textarea{display:block;resize:vertical;line-height:1.55}
+button,select,input[type=checkbox]{cursor:pointer}
+button{font-weight:580;white-space:nowrap}
+button:hover:enabled{background:#f4faf7;border-color:#9abcae}
+button.primary{background:var(--teal);color:white;border-color:var(--teal);padding:10px 17px}
+button.primary:hover:enabled{background:#054d41}
+button.link{padding:4px 3px;border:0;background:none;color:var(--teal)}
+button.link:hover:enabled{text-decoration:underline;background:none}
+button:disabled{opacity:.5;cursor:default}
+button.danger{color:var(--bad)}
+:focus-visible{outline:3px solid #5db39a;outline-offset:2px}
+header,.row,.between,.brand,.pickSet,.actions,.voteRow,.tag{display:flex;align-items:center;gap:10px}
+header,.between{justify-content:space-between}
+header{border-bottom:1px solid #d0dcd5;padding:16px 0}
+.brand{font-weight:780;letter-spacing:2px}
+.brand .logo{width:35px;height:35px}
+.brand small{letter-spacing:0;color:var(--mid);font-weight:520;margin-left:4px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:17px;min-width:0;padding:20px 22px;box-shadow:0 2px 4px #14393003}
+.tag{display:inline-flex;font-size:13px;font-weight:570;background:var(--wash);color:#0a6553;padding:3px 9px;border-radius:7px;flex:none}
+.tag.gold,.maybe{color:#855111;background:#fff1d3}
+.tag.grey{color:#56696b;background:#edf1ef}
+.message{padding:10px 13px;border-radius:10px;background:#e3f3ec;color:#105848;font-size:14px;white-space:pre-line;overflow-wrap:anywhere}
+.message.bad{background:#ffeedf;color:#8b361c}
+.field{display:grid;gap:5px;font-size:14px;min-width:0}
+.fields{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.voteRow{justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.voteRow strong{display:block;font-size:15px}
+.voteRow p{font-size:13px}
+.pickSet{gap:5px}
+.pickSet button{padding:7px 10px;font-size:14px;font-weight:500}
+.pickSet button[aria-pressed=true]{font-weight:700;border-color:currentColor}
+.yes,.pickSet .yesChoice[aria-pressed=true]{background:#daf3e7;color:#07634c}
+.pickSet .maybeChoice[aria-pressed=true]{background:#fff0cf;color:#89510b}
+.no,.pickSet .noChoice[aria-pressed=true]{background:#f3e9e6;color:#944b39}
+.actions{flex-wrap:wrap;justify-content:flex-end}
+footer{padding:15px 2px}
+@media(max-width:600px){.brand{letter-spacing:1px;font-size:14px;gap:7px}.brand .logo{width:31px;height:31px}header{padding:12px 0}.panel{padding:15px}.fields{grid-template-columns:minmax(0,1fr)}.pickSet{width:100%}.pickSet button{flex:1}.row,.actions{gap:7px}button.primary,button{padding:8px 11px}}
+main{width:min(1140px,93%)}
+.hero{margin:22px 0 20px;flex-wrap:wrap;gap:12px}
+.hero>div{min-width:0}
+.kicker{font-size:13px;color:var(--mid);margin-bottom:6px}
+h1{font-size:clamp(27px,4vw,35px)}
+#summary{margin-top:6px}
+#status{margin-bottom:14px}
+.workspace{display:grid;grid-template-columns:330px minmax(0,1fr);gap:18px;align-items:start}
+aside,.right{display:grid;gap:14px;min-width:0}
+.params{margin:15px 0 11px}
+.params input,.params select{padding:7px 11px}
+.agree{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+input[type=checkbox]{accent-color:var(--teal);width:17px;height:17px;flex:none;margin:0}
+#rule,.hint,.roster p,.compare p,.sub{font-size:13px;margin-top:6px;color:var(--mid)}
+.subhead{margin-top:16px;padding-top:13px;border-top:1px solid var(--line)}
+#capacities{margin-top:3px}
+.capRow{display:flex;align-items:center;gap:11px;padding:9px 0}
+.capRow+.capRow{border-top:1px solid #e6eee9}
+.letter{display:grid;place-items:center;flex:none;width:31px;height:31px;background:#edf3ef;color:#3d6259;font-size:15px;font-weight:700;border-radius:9px}
+.capRow .letter.active,.slot .letter{color:white;background:var(--teal)}
+.capRow strong{font-size:14px;font-weight:600}
+.capRow small{display:block;font-size:13px}
+.capRow input{width:64px;padding:6px 7px;margin-left:auto;text-align:center}
+.capRow.disabled{color:var(--mid)}
+.roster p{margin-top:1px}
+.roster button{padding:7px 11px}
+#unpinAll{margin-top:9px;padding:2px}
+.compare{background:#eff8f2;border-color:#cfe3d8}
+.compare small{font-size:13px}
+#limits{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:8px;margin:13px 0 10px}
+#limits button{border-radius:11px;padding:9px 12px;text-align:left;min-width:0;color:var(--mid);background:#fff;display:grid;gap:4px;border:1px solid #d6e5dd;font-weight:500}
+#limits button:hover:enabled{border-color:#58a087}
+#limits button[aria-pressed=true]{background:#0d6556;border-color:#0d6556;color:#ddf6ef}
+#limits b{font-size:21px;font-weight:670;color:var(--ink)}
+#limits b span{font-size:13px;margin-left:3px;font-weight:500}
+#limits .track{height:5px;background:#e9efec;display:block;border-radius:3px;overflow:hidden}
+#limits i{height:100%;display:block;background:#63b19a;border-radius:3px}
+#limits button[aria-pressed=true] b{color:white}
+#limits button[aria-pressed=true] .track{background:#448578}
+#limits button[aria-pressed=true] i{background:#aff3cd}
+#stats{display:flex;gap:7px 24px;flex-wrap:wrap;margin:12px 0 13px;padding-bottom:13px;border-bottom:1px solid var(--line)}
+#stats span{display:flex;align-items:baseline;gap:6px;color:var(--mid);font-size:14px}
+#stats b{color:var(--ink);font-size:23px;line-height:1.2}
+#stats .sure b{color:var(--teal)}
+#stats .unsure b{color:#8e5307}
+#groups{display:grid;gap:10px}
+.slot{border:1px solid #d7e4dc;border-radius:13px;padding:13px 15px 14px;background:#fcfdfc}
+.slot .row{min-width:0;align-items:flex-start}
+.slot .row div{min-width:0}
+.slot .row strong{font-size:15px;overflow-wrap:anywhere}
+.slot .between{align-items:flex-start}
+.count{font-size:13px;color:#496961;white-space:nowrap;background:#eaf3ee;border-radius:7px;padding:3px 8px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0 0 41px}
+.chips button{color:#105c4e;border:1px solid #d6eae0;background:#e9f6ef;border-radius:7px;white-space:normal;overflow-wrap:anywhere;font-size:14px;padding:4px 10px;font-weight:500}
+.chips button.waiting{color:#6b5146;background:#fff;border-color:#e7dbd2}
+.chips button.possible{color:#865219;background:#fff1d4;border-color:#f0ddba}
+.chips button:hover{border-color:#72ac99}
+.chips button.fixed{box-shadow:inset 0 0 0 1px currentColor}
+.chips button small{color:inherit;margin-left:6px;font-size:12px}
+#unplaced{padding:12px 14px;background:#faf4ea;border-radius:11px;margin-top:12px}
+#unplaced .chips{margin:8px 0}
+#unplaced p{font-size:13px;color:#73542f}
+#unplaced h3{color:#754515}
+#unplaced.done{background:#edf7ef;color:var(--teal);font-size:14px}
+.results>.hint{margin-top:14px}
+dialog{padding:22px 23px;border:0;border-radius:17px;color:var(--ink);width:min(575px,94vw);max-height:91vh;box-shadow:0 20px 90px #132c3044}
+dialog::backdrop{background:#192f337a}
+#body{display:grid;gap:13px;margin-top:13px;overflow-wrap:anywhere}
+#body>*{min-width:0}
+#alert{margin-top:13px}
+#body .message{margin:0}
+#body input[type=date],#body input[type=time]{padding:6px 8px}
+#entryTimes{display:grid;gap:8px}
+#entryTimes input{flex:1}
+#entryTimes input[type=date]{flex:1.4}
+#entryTimes .row button{padding:1px}
+#entryTimes .row{gap:7px}
+#entryTimes .letter{width:26px}
+.list{max-height:45vh;overflow:auto}
+.voter{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:9px 0}
+.voter div{min-width:0}
+.voter p{font-size:13px}
+.voter strong{font-size:15px;overflow-wrap:anywhere}
+.voter button{padding:7px 11px}
+#body .move{white-space:normal;text-align:left;width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.move.active{background:#e7f4eb;border-color:var(--teal)}
+.alt{font-size:14px;padding:9px 12px;border:1px solid #dce8e1;border-radius:9px;background:#f5faf7}
+#body .agree{flex-wrap:nowrap}
+#body .tag{font-size:12px}
+@media(max-width:940px){.workspace{grid-template-columns:276px minmax(0,1fr);gap:12px}.panel{padding:15px}#limits button{padding:8px 10px}.capRow{gap:8px}.capRow input{width:54px}#stats{gap:8px 15px}.chips{margin-left:0}.slot{padding:11px}}
+@media(max-width:750px){.workspace{grid-template-columns:minmax(0,1fr)}.hero{margin:16px 0 13px}header{flex-wrap:wrap}#capacities{display:grid;gap:0 15px;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr))}.side,.right,aside{gap:12px}.params{margin:9px 0}.subhead{margin-top:10px;padding-top:9px}aside .roster{padding:12px 15px}.roster p{margin:0}}
+@media(max-width:600px){nav.row{width:100%;justify-content:space-between;gap:5px}.params{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{gap:10px}#limits{gap:6px;grid-template-columns:repeat(var(--small),minmax(0,1fr))}#limits button{padding:8px;font-size:13px}#limits b{font-size:18px}.slot .row strong{display:block}.slot .row strong span{display:block}.slot .letter{width:27px;height:27px}#stats b{font-size:20px}#stats{gap:7px 12px}#stats span{font-size:13px}.compare>.between{gap:5px;flex-wrap:wrap}.chips button{font-size:13px}dialog{padding:16px}#entryTimes .row{gap:4px}#body input[type=date],#body input[type=time]{padding:6px 2px;font-size:13px}.roster h3{font-size:15px}.hero .actions{width:100%}.hero .actions button{flex:auto}#body .actions{justify-content:flex-start}}
+@media(max-width:360px){nav.row button{font-size:13px;padding:7px 8px}#limits button{font-size:12px}.slot .between{gap:6px}.count{padding:3px 5px}.slot .row{gap:5px}}</style></head><body>
+<main>
+<header>
+<div class="brand"><svg class="logo" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#086253"/><rect x="7" y="7" width="9.5" height="9.5" rx="3" fill="#cef4dc"/><rect x="19.5" y="7" width="9.5" height="9.5" rx="3" fill="#ffc979"/><rect x="7" y="19.5" width="9.5" height="9.5" rx="3" fill="#95d6bf"/><path d="M20 24l3.5 3.5L30 20" fill="none" stroke="white" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg>DAYMARK <small>分场助手</small></div>
+<nav class="row"><button class="link" id="help">使用说明</button><button id="manual">手动录入</button><button id="open" class="primary">导入投票或方案</button><input type="file" accept=".json" hidden id="file"></nav>
+</header>
+<section class="hero between">
+<div><div class="row kicker"><span class="tag gold" id="demo">示例</span><span id="meta"></span></div><h1 id="topic"></h1><p id="summary"></p></div>
+<div class="actions"><button id="save">保存方案</button><button id="export" class="primary">导出安排</button></div>
+</section>
+<div class="message" id="status" role="status" hidden></div>
+<div class="workspace">
+<aside>
+<section class="panel">
+<div class="between"><h2>开场条件</h2><button id="reset" class="link">恢复默认</button></div>
+<div class="fields params">
+<label class="field">最低人数<input type="number" id="minimum" min="1" max="100"></label>
+<label class="field">场间休息<select id="gap"></select></label>
+</div>
+<label class="agree"><input id="flex" type="checkbox">允许待定人员补位</label>
+<p id="rule">每人只分配一场，场次不可重叠。</p>
+<div class="between subhead"><h3>每场名额</h3><button class="link" id="batch">统一设置</button></div>
+<div id="capacities"></div>
+<p class="hint">名额填 0 可关闭该场。时间均为北京时间。</p>
+</section>
+<section class="panel roster">
+<div class="between"><div><h3>名单与固定场次</h3><p id="pinNum"></p></div><button id="list">查看名单</button></div>
+<button class="link" id="unpinAll" hidden>解除全部固定</button>
+</section>
+</aside>
+<div class="right">
+<section class="panel compare">
+<div class="between"><h2>最多开几场</h2><small id="capHint"></small></div>
+<div id="limits"></div>
+<p>点击上限比较安排人数。优先安排明确可以的人，人数相同时尽量少开场。</p>
+</section>
+<section class="panel results">
+<div class="between"><h2>分场结果</h2><button class="link" id="how">分配规则</button></div>
+<div id="stats" aria-live="polite"></div>
+<div id="groups"></div>
+<div id="unplaced"></div>
+<p class="hint">点击名字可查看原始选择，或把这位参与人固定到某一场。</p>
+</section>
+</div>
+</div>
+<footer>仅在本页计算。刷新或关闭前可保存方案，便于下次继续。进度文件包含完整名单和选择，请妥善保管。</footer>
+<dialog id="dialog" aria-labelledby="heading"><div class="between"><h2 id="heading"></h2><button class="link" id="close">关闭</button></div><div id="body"></div><div id="alert" class="message bad" role="alert" hidden></div></dialog>
+</main>
+<script>'use strict';
+const MIN=60000,DAY=86400000,ZONE=480*MIN;
+const fail=why=>{throw Error(why);};
+const iso=t=>new Date(t).toISOString(),pad=n=>String(n).padStart(2,'0');
+const day=t=>iso(t+ZONE).slice(0,10),time=t=>iso(t+ZONE).slice(11,16);
+const mark=i=>'ABCDEFGH'[i],names={'1':'可以','?':'待定','0':'不行'},symbols=['1','?','0'],tone={'1':'yes','?':'maybe','0':'no'};
+const weekday=t=>'周'+'日一二三四五六'[new Date(t+ZONE).getUTCDay()];
+const span=(a,b)=>day(a)+' '+weekday(a)+' '+time(a)+' – '+(day(a)===day(b)?'':day(b)+' ')+time(b);
+
+function clean(value,label,max){
+  if(typeof value!=='string'||/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff]/u.test(value))fail(label+' 含有无法使用的字符');
+  const v=value.trim().replace(/\s+/gu,' ');
+  if(!v||v.length>max)fail('请填写 1 至 '+max+' 个字符的'+label);
+  return v;
+}
+function validName(value){
+  const name=clean(value,'称呼',24);
+  if(name==='你的称呼')fail('请将示例中的「你的称呼」换为实际昵称');
+  return name;
+}
+function replyCode(p,name,votes){
+  const who=validName(name);
+  if(typeof votes!=='string'||votes.length!==p.times.length||!/^[10?]+$/.test(votes))fail('请为每个时间选择一项');
+  return p.id+' '+who+' '+votes;
+}
+
+const icalText = s=>s.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g,'').replace(/\\/g,'\\\\').replace(/\r\n?|\n/g,'\\n').replace(/[,;]/g,c=>'\\'+c);
+const icalTime = ms => new Date(ms).toISOString().slice(0,19).replace(/[-:]/g,'')+'Z';
+function fold(line) {
+  const enc = new TextEncoder();
+  let out='',n=0;
+  for (const ch of line) {
+    const bytes=enc.encode(ch).length;
+    if (n+bytes>75) {out+='\r\n '; n=1;}
+    out+=ch; n+=bytes;
+  }
+  return out;
+}
+
+function beijing(d,hm){
+  if(!/^20\d\d-\d\d-\d\d$/.test(d)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(hm))fail('请填写完整的北京时间，年份限 2000 至 2099');
+  const ms=Date.parse(d+'T'+hm+':00+08:00');
+  if(!Number.isFinite(ms)||day(ms)!==d||time(ms)!==hm)fail('日期不存在，请核对');
+  return ms;
+}
+function checkTimes(times,duration,now=0){
+  if(!Array.isArray(times)||times.length<1||times.length>8)fail('请填写 1 到 8 个时间');
+  if(!Number.isInteger(duration)||duration<5||duration>720)fail('时长须为 5 到 720 分钟的整数');
+  for(const t of times){
+    if(!Number.isSafeInteger(t)||t%MIN!==0||t<946656000000||t>=4102416000000)fail('起始时间超出可用范围');
+    if(t<=now)fail('候选时间已过，请改为未来的时间');
+  }
+  if(new Set(times).size!==times.length)fail('候选时间重复，请核对');
+}
+const randomID=()=>'MV-'+Array.from(crypto.getRandomValues(new Uint8Array(4)),n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();
+function makePoll(title,times,duration,expected=0,now=Date.now()){
+  checkTimes(times,duration,now);
+  if(!Number.isInteger(expected)||expected<0||expected>100)fail('预期人数请填写 0 至 100 的整数，0 表示不限');
+  return {format:'Daymark-MeetVote-1',id:randomID(),title:clean(title,'主题',60),duration,expected,times:[...times],votes:[]};
+}
+
+const keyOf=s=>s.normalize('NFKC').trim().replace(/\s+/gu,' ').toLowerCase();
+function preview(p,raw){
+  if(typeof raw!=='string'||raw.length>20000)fail('一次最多粘贴 20000 个字符');
+  const lines=raw.split(/\r\n?|\n/).map(l=>l.trim()).filter(Boolean);
+  if(!lines.length||lines.length>100)fail('请粘贴 1 至 100 行回复');
+  const existing=new Map(p.votes.map(r=>[keyOf(r.name),r]));
+  const batch=new Map();
+  for(const [i,s] of lines.entries()){
+    try{
+      const m=s.match(/^(MV-[0-9a-f]{8})\s+(.+?)\s+([10?可待否１０？]+)$/iu);
+      if(!m)fail('格式应为「编号 称呼 选择」，如 '+p.id+' 小周 '+'1'.repeat(p.times.length));
+      if(m[1].toUpperCase()!==p.id)fail('编号不属于这场投票');
+      const name=validName(m[2]),code=m[3].normalize('NFKC').replaceAll('可','1').replaceAll('待','?').replaceAll('否','0');
+      if(code.length!==p.times.length)fail('选择数量不对，需要 '+p.times.length+' 位');
+      const key=keyOf(name),prior=existing.get(key),seen=batch.get(key);
+      if(seen){
+        if(seen.code!==code)fail('本批有同名且不同的选择，请先分开或改称呼');
+        continue;
+      }
+      const kind=!prior?'new':prior.code===code?'same':'change';
+      batch.set(key,{name:prior?.name||name,code,kind,old:prior?.code||''});
+    }catch(e){fail('第 '+(i+1)+' 行 · '+e.message);}
+  }
+  if(p.votes.length+[...batch.values()].filter(x=>x.kind==='new').length>100)fail('一场最多收录 100 人');
+  return [...batch.values()];
+}
+function applyRows(p,rows,overwrite=false){
+  if(!overwrite&&rows.some(r=>r.kind==='change'))fail('请先核对同名回复，再确认更新');
+  const next=new Map(p.votes.map(v=>[keyOf(v.name),v]));
+  for(const {name,code} of rows)next.set(keyOf(name),{name,code});
+  return {...p,votes:[...next.values()]};
+}
+function keys(o,fields){return !!o&&!Array.isArray(o)&&typeof o==='object'&&Object.keys(o).sort().join('|')===fields;}
+function restore(raw){
+  if(typeof raw!=='string'||raw.length>65536)fail('进度文件过大');
+  let p;
+  try{p=JSON.parse(raw.replace(/^\ufeff/,''));}catch{fail('请打开「约时投票」保存的 JSON 进度文件');}
+  if(!keys(p,'duration|expected|format|id|times|title|votes')||p.format!=='Daymark-MeetVote-1'||typeof p.id!=='string'||!/^MV-[A-F0-9]{8}$/.test(p.id)||!Array.isArray(p.votes)||p.votes.length>100)fail('无法识别这份投票进度');
+  const next=makePoll(p.title,p.times,p.duration,p.expected,0);next.id=p.id;
+  const known=new Set();
+  for(const v of p.votes){
+    if(!keys(v,'code|name'))fail('回复数据不完整');
+    const name=validName(v.name),k=keyOf(name);
+    if(known.has(k))fail('存档中出现重复称呼，请检查原文件');
+    replyCode(p,name,v.code);known.add(k);next.votes.push({name,code:v.code});
+  }
+  return next;
+}
+
+const gaps=[0,5,10,15,20,30,45,60,90,120];
+function initial(p){
+  return {caps:p.times.map(()=>Math.max(1,p.votes.length)),minimum:1,gap:0,flex:false,limit:p.times.length,pins:p.votes.map(()=>-1)};
+}
+const intRange=(x,l,h)=>Number.isInteger(x)&&x>=l&&x<=h;
+function validate(p,c){
+  const n=p.times.length;
+  if(!keys(c,'caps|flex|gap|limit|minimum|pins')||!Array.isArray(c.caps)||c.caps.length!==n||c.caps.some(x=>!intRange(x,0,100)))fail('每场名额请填 0 至 100 的整数，0 表示停用');
+  if(!intRange(c.minimum,1,100)||!intRange(c.limit,1,n)||!gaps.includes(c.gap)||typeof c.flex!=='boolean')fail('请检查最低人数、场次上限和间隔');
+  if(!Array.isArray(c.pins)||c.pins.length!==p.votes.length||c.pins.some(x=>!intRange(x,-1,n-1)))fail('固定分场设置有误');
+}
+function manualPoll(title,times,duration,raw,now=Date.now()){
+  const p=makePoll(title,times,duration,0,now);
+  if(typeof raw!=='string'||raw.length>12000)fail('名单过长');
+  const lines=raw.split(/\r\n?|\n/).map(x=>x.trim()).filter(Boolean);
+  if(lines.some(x=>/^MV-[0-9a-f]{8}\s/i.test(x)))fail('带投票编号的回复请先在「约时投票」汇总，或仅填写称呼和选择');
+  if(!lines.length)fail('请至少填写一行称呼和选择');
+  const normalized=lines.map(s=>{
+    const fields=s.split('\t').map(x=>x.trim());
+    if(fields.length===times.length+1&&fields.slice(1).every(x=>/^[10?可待否１０？]$/.test(x)))return fields[0]+' '+fields.slice(1).join('');
+    if(fields.length>2)fail('表格中每行应包含称呼以及每个时间的选择，不可留空');
+    return s;
+  });
+  const rows=preview(p,normalized.map(s=>p.id+' '+s).join('\n'));
+  if(rows.length!==lines.length)fail('名单里有重复称呼，请先区分同名人员');
+  return applyRows(p,rows);
+}
+function planText(p,c){
+  validate(p,c);return JSON.stringify({format:'Daymark-MeetGroups-1',poll:p,config:c},null,2);
+}
+function readState(raw){
+  if(typeof raw!=='string'||raw.length>100000)fail('文件太大，请检查是否选对文件');
+  let data;
+  try{data=JSON.parse(raw.replace(/^\ufeff/,''));}catch{fail('仅支持「约时投票」或「分场助手」保存的 JSON 文件');}
+  if(data?.format==='Daymark-MeetVote-1'){
+    const poll=restore(raw);return {poll,config:initial(poll)};
+  }
+  if(!keys(data,'config|format|poll')||data.format!=='Daymark-MeetGroups-1')fail('仅支持「约时投票」或「分场助手」保存的 JSON 文件');
+  const poll=restore(JSON.stringify(data.poll)),config=data.config;
+  validate(poll,config);return {poll,config};
+}
+function better(x,y){
+  if(!x)return false;
+  if(!y)return true;
+  return x.yes!==y.yes?x.yes>y.yes:x.pending!==y.pending?x.pending>y.pending:x.open.length!==y.open.length?x.open.length<y.open.length:x.squares<y.squares;
+}
+// Integral min-cost assignment for a fixed set of sessions. A seat's marginal
+// cost implements the sum of squares. The higher priority terms each exceed
+// all possible lower priority costs over a roster of at most 100 people.
+function assign(p,c,open,eligible,fixed){
+  const n=p.votes.length,k=p.times.length,N=n+k;
+  const who=c.pins.slice(),load=fixed.slice();
+  const people=[];
+  for(let j=0;j<n;j++)if(c.pins[j]===-1&&open.some(i=>eligible[j][i]))people.push(j);
+  if(load.reduce((s,x)=>s+x,0)+people.length<open.length*c.minimum)return null;
+  const dist=new Float64Array(N),from=new Int32Array(N),queued=new Uint8Array(N);
+  const cap=open.reduce((s,i)=>s+c.caps[i]-fixed[i],0);
+  // Augment along the cheapest alternating path, including reassignment of
+  // flexible people. Pinned participants never appear on the residual graph.
+  for(let round=0;round<Math.min(cap,people.length);round++){
+    const q=[];
+    dist.fill(Infinity);from.fill(-1);queued.fill(0);
+    for(const j of people)if(who[j]<0){dist[j]=0;q.push(j);queued[j]=1;}
+    for(let h=0;h<q.length;h++){
+      const u=q[h];queued[u]=0;
+      if(u<n){
+        for(const i of open){
+          if(who[u]===i||!eligible[u][i])continue;
+          const v=n+i,d=dist[u]-eligible[u][i];
+          if(d<dist[v]){from[v]=u;dist[v]=d;if(!queued[v]){q.push(v);queued[v]=1;}}
+        }
+      }else{
+        const i=u-n;
+        for(const j of people)if(who[j]===i){
+          const d=dist[u]+eligible[j][i];
+          if(d<dist[j]){from[j]=u;dist[j]=d;if(!queued[j]){q.push(j);queued[j]=1;}}
+        }
+      }
+    }
+    let end=-1,cost=0;
+    for(const i of open)if(load[i]<c.caps[i]){
+      const d=dist[n+i]+2*load[i]+1-(load[i]<c.minimum?500000000:0);
+      if(d<cost){cost=d;end=i;}
+    }
+    if(end<0)break;
+    load[end]++;
+    let v=n+end;
+    while(v>=n){const j=from[v];who[j]=v-n;v=from[j];}
+  }
+  if(open.some(i=>load[i]<c.minimum))return null;
+  let yes=0,pending=0;
+  const waiting=[],groups=p.times.map(()=>[]);
+  who.forEach((i,j)=>{
+    if(i<0){waiting.push(j);return;}
+    groups[i].push(j);
+    if(p.votes[j].code[i]==='1')yes++;else pending++;
+  });
+  return {open,who,groups,yes,pending,waiting,squares:load.reduce((s,x)=>s+x*x,0)};
+}
+function compute(p,c,now=Date.now()){
+  validate(p,c);
+  const n=p.times.length,fixed=p.times.map(()=>0),deadline=(p.duration+c.gap)*MIN;
+  const available=p.times.map((t,i)=>t>now&&c.caps[i]>=c.minimum);
+  const eligible=p.votes.map(v=>p.times.map((t,i)=>!available[i]?0:v.code[i]==='1'?2100000:c.flex&&v.code[i]==='?'?20000:0));
+  let required=0;
+  for(const [j,i] of c.pins.entries())if(i>=0){
+    if(!eligible[j][i])fail(p.votes[j].name+' 已固定在 '+mark(i)+' 场，但当前条件下不可安排。请先解除固定或调整条件');
+    required|=1<<i;
+    if(++fixed[i]>c.caps[i])fail(mark(i)+' 场固定人数超过名额');
+  }
+  const chronological=p.times.map((_,i)=>i).sort((a,b)=>p.times[a]-p.times[b]);
+  const usable=chronological.filter(i=>available[i]&&eligible.filter(row=>row[i]).length>=c.minimum);
+  const frontier=Array(n+1).fill(null);
+  for(let mask=0;mask<1<<usable.length;mask++){
+    const open=[];let active=0,conflict=false;
+    for(let u=0;u<usable.length;u++)if(mask&(1<<u)){
+      const i=usable[u],prev=open.at(-1);
+      if(prev!==undefined&&p.times[i]-p.times[prev]<deadline){conflict=true;break;}
+      open.push(i);active|=1<<i;
+    }
+    if(conflict||(active&required)!==required)continue;
+    const plan=assign(p,c,open,eligible,fixed);
+    if(better(plan,frontier[open.length]))frontier[open.length]=plan;
+  }
+  for(let k=1;k<=n;k++)if(better(frontier[k-1],frontier[k]))frontier[k]=frontier[k-1];
+  if(!frontier[c.limit])fail('固定分场与当前条件冲突，请检查场次上限、间隔和最低人数，或解除固定');
+  return {best:frontier[c.limit],frontier,available,now};
+}
+function why(p,c,r,j){
+  const v=p.votes[j],possible=[];
+  for(const [i,x] of [...v.code].entries())if(x==='1'||(x==='?'&&c.flex))possible.push(i);
+  if(!possible.length)return v.code.includes('?')?'只有待定时间':'没有可用时间';
+  if(!possible.some(i=>p.times[i]>r.now))return '可选时间已过';
+  if(!possible.some(i=>r.available[i]))return '对应场次关闭或名额不足';
+  if(possible.some(i=>r.best.open.includes(i)))return '匹配场次已满';
+  return '匹配场次未开';
+}
+function formatSheet(p,r,names=false,only=-1){
+  const lines=['【'+p.title+'】分场安排 · 北京时间','每场 '+p.duration+' 分钟，请以最终确认为准。'];
+  for(const i of r.open){
+    if(only>=0&&i!==only)continue;
+    const people=r.groups[i];
+    const pending=people.filter(j=>p.votes[j].code[i]==='?').length;
+    lines.push('',mark(i)+' 场　'+span(p.times[i],p.times[i]+p.duration*MIN),
+      (people.length-pending)+' 人可以'+(pending?'，另有 '+pending+' 人待定':''));
+    if(names)lines.push(people.map(j=>p.votes[j].name+(p.votes[j].code[i]==='?'?'（待定）':'')).join('、'));
+  }
+  return lines.join('\n');
+}
+function ical(p,r,only=-1,now=Date.now()){
+  const open=r.open.filter(i=>only<0||i===only);
+  if(!open.length||open.some(i=>p.times[i]<=now))fail('未选中有效场次，或时间已过。请重新计算');
+  const lines=['BEGIN:VCALENDAR','VERSION:2.0','CALSCALE:GREGORIAN','PRODID:-//Daymark//MeetGroups 1.0//ZH'];
+  for(const i of open){
+    const t=p.times[i];
+    lines.push('BEGIN:VEVENT','UID:'+p.id+'-'+t+'@meetgroups.local','DTSTAMP:'+icalTime(now),
+      'DTSTART:'+icalTime(t),'DTEND:'+icalTime(t+p.duration*MIN),'STATUS:TENTATIVE',
+      'SUMMARY:'+icalText(p.title+' · '+mark(i)+' 场'),'END:VEVENT');
+  }
+  return lines.concat(['END:VCALENDAR','']).map(fold).join('\r\n');
+}
+const $=id=>document.getElementById(id);
+function node(tag,text='',cls=''){
+  const e=document.createElement(tag);if(cls)e.className=cls;
+  if(text!=='')e.textContent=text;return e;
+}
+const button=(label,run,cls='')=>{const b=node('button',label,cls);b.type='button';b.onclick=run;return b;};
+function box(cls,...items){const d=node('div','',cls);d.append(...items);return d;}
+function showText(el,s='',bad=false){el.hidden=!s;el.textContent=s;el.classList.toggle('bad',bad);}
+async function copyArea(area,state){
+  area.focus();area.select();
+  try{await navigator.clipboard.writeText(area.value);showText(state,'已复制，尚未发送。');}
+  catch{area.focus();area.select();showText(state,'已选中文字，请使用系统复制。');}
+}
+let p,c,results,sample=false,changed=false;
+const text=s=>node('p',s);
+const tag=(s,kind='')=>node('span',s,'tag '+kind);
+const act=(label,fn,id,cls='primary')=>{const b=button(label,fn,cls);b.id=id;return b;};
+const input=(kind,value,id='')=>{const el=node('input');el.type=kind;el.value=value;el.id=id;return el;};
+const number=(value,min,max,id='')=>{const el=input('number',value,id);el.min=min;el.max=max;return el;};
+const field=(s,el)=>{const label=node('label',s,'field');label.append(el);return label;};
+const letter=(i,active=false)=>node('span',mark(i),'letter'+(active?' active':''));
+const note=(s='',bad=false)=>showText($('status'),s,bad);
+const warn=(s='')=>showText($('alert'),s,true);
+const dismiss=()=>$('dialog').close();
+const handle=(callback)=>{try{callback();}catch(e){warn(e.message);}};
+const hours=(a,b)=>time(a)+' – '+(day(a)===day(b)?'':day(b).slice(5)+' ')+time(b);
+function popup(title,...parts){
+  $('heading').textContent=title;$('body').replaceChildren(...parts);warn();
+  if(!$('dialog').open)$('dialog').showModal();
+  $('dialog').scrollTop=0;
+}
+$('close').onclick=dismiss;
+function download(name,body,type){
+  const el=node('a');el.href=URL.createObjectURL(new Blob([body],{type:type+';charset=utf-8'}));el.download=name;
+  document.body.append(el);el.click();el.remove();
+  setTimeout(()=>URL.revokeObjectURL(el.href),12000);
+}
+function demoData(){
+  const t=Math.floor((Date.now()+ZONE)/DAY)*DAY-ZONE;
+  const sat=t+(7-(new Date(t+ZONE).getUTCDay()+1)%7)*DAY;
+  const item=manualPoll('周末摄影小课',[sat+600*MIN,sat+630*MIN,sat+900*MIN,sat+DAY+840*MIN],90,
+    '小林 1000\n小周 1100\n明远 1010\n一夏 0010\n乔安 0110\n凡凡 0011\n宇辰 0001\n佩佩 0101\n阿南 0001\n知秋 0010\n小顾 0?0?');
+  const cfg=initial(item);cfg.limit=3;cfg.caps.fill(4);cfg.minimum=2;cfg.gap=15;
+  return {poll:item,config:cfg};
+}
+function install(next,isSample=false,unsaved=false){
+  const plan=compute(next.poll,next.config);
+  p=next.poll;c=next.config;results=plan;sample=isSample;changed=unsaved;
+  note();draw();
+}
+function modify(patch,notify=''){
+  const config={...c,...patch},next=compute(p,config);
+  c=config;results=next;changed=true;note(notify);draw();
+}
+function tryModify(patch){
+  try{modify(patch);}
+  catch(e){draw();note(e.message+'。已保留上次设置。',true);}
+}
+function draw(){
+  const r=results.best,roster=p.votes.length,locked=c.pins.filter(i=>i>=0).length;
+  $('topic').textContent=p.title;$('demo').hidden=!sample;
+  $('meta').textContent=p.times.length+' 个候选时间　·　每场 '+p.duration+' 分钟';
+  $('summary').textContent=roster+' 人已回复'+(p.expected>roster?'，尚差 '+(p.expected-roster)+' 人':'')+'。按当前条件，开 '+r.open.length+' 场可安排 '+(r.yes+r.pending)+' 人'+(r.pending?'，其中 '+r.pending+' 人待定':'')+'。';
+  $('save').textContent=changed?'保存方案 *':'保存方案';
+  $('export').disabled=!r.open.length;
+  $('minimum').value=c.minimum;$('gap').value=c.gap;$('flex').checked=c.flex;
+  $('rule').textContent='每人只排一场，场次不可重叠。'+(c.flex?'待定也会计入最低人数，请另行确认。':'仅安排明确选择可以的人。');
+  $('capacities').replaceChildren();
+  for(const [i,t] of p.times.entries()){
+    const active=r.open.includes(i),expired=t<=results.now;
+    const count=number(c.caps[i],0,100,'cap'+i);
+    count.setAttribute('aria-label',mark(i)+' 场名额');count.disabled=expired;
+    count.onchange=()=>{
+      const caps=c.caps.slice();caps[i]=count.valueAsNumber;
+      tryModify({caps});
+    };
+    const short=day(t).slice(5).replace('-','/')+' '+weekday(t);
+    const full=span(t,t+p.duration*MIN);
+    const label=box('',node('strong',short+(expired?' · 已过':!c.caps[i]?' · 停用':'')),node('small',hours(t,t+p.duration*MIN)));
+    const row=box('capRow'+(expired?' disabled':''),letter(i,active),label,count);row.title=full;
+    $('capacities').append(row);
+  }
+  $('pinNum').textContent=locked+' 人固定 · '+roster+' 人已录入';
+  $('unpinAll').hidden=!locked;$('list').disabled=!roster;
+  $('capHint').textContent='当前上限 '+c.limit+' 场';
+  const limits=$('limits');limits.replaceChildren();
+  const len=p.times.length;
+  limits.style.setProperty('--cols',len>4?Math.ceil(len/2):len);
+  limits.style.setProperty('--small',len>4?Math.ceil(len/2):len);
+  for(let k=1;k<=len;k++){
+    const x=results.frontier[k],b=button('',()=>tryModify({limit:k}));
+    b.id='limit'+k;b.disabled=!x;b.setAttribute('aria-pressed',String(k===c.limit));
+    b.append(node('span',k+' 场内'));
+    if(x){
+      const n=x.yes+x.pending;
+      const total=node('b',n);total.append(node('span','人'));
+      const track=node('span','','track'),fill=node('i');
+      fill.style.width=100*n/Math.max(roster,1)+'%';track.append(fill);b.append(total,track);
+      if(c.flex)b.append(node('span','待定 '+x.pending));
+      b.title='实际开 '+x.open.length+' 场，明确可以 '+x.yes+' 人，待定 '+x.pending+' 人';
+    }else{b.append(node('span','不可用'));b.title='不满足固定条件';}
+    limits.append(b);
+  }
+  $('stats').replaceChildren();
+  for(const [s,n,cls] of [['实际场次',r.open.length,''],['可以',r.yes,'sure'],['待定',r.pending,'unsure'],['未安排',r.waiting.length,'']]){
+    const el=node('span',s,cls);el.prepend(node('b',n));$('stats').append(el);
+  }
+  $('groups').replaceChildren();
+  function chip(j,i){
+    const pinned=c.pins[j]>=0,maybe=i>=0&&p.votes[j].code[i]==='?';
+    const b=button(p.votes[j].name,()=>person(j),(i<0?'waiting':maybe?'possible':'')+(pinned?' fixed':''));
+    if(pinned||maybe)b.append(node('small',[pinned?'固定':'',maybe?'待定':''].filter(Boolean).join(' · ')));
+    b.title=p.votes[j].name+' · '+(i<0?why(p,c,results,j):'查看或固定场次');
+    return b;
+  }
+  for(const i of r.open){
+    const t=p.times[i],members=r.groups[i],title=node('strong',day(t)+' '+weekday(t)+' ');
+    title.append(node('span',hours(t,t+p.duration*MIN)));
+    const heading=box('between',box('row',letter(i),box('',title)),node('span',members.length+' / '+c.caps[i]+' 人','count'));
+    const row=box('slot',heading,box('chips',...members.map(j=>chip(j,i))));
+    row.dataset.slot=mark(i);$('groups').append(row);
+  }
+  if(!r.open.length)$('groups').append(text(!roster?'投票中还没有回复。请导入带回复的投票进度，或手动录入。':p.times.every(t=>t<=results.now)?'所有时间都已开始，请使用新的候选时间。':'没有可开场的组合。请核对最低人数、各场名额和原始选择。'));
+  const pending=$('unplaced');pending.replaceChildren();pending.hidden=!roster;
+  pending.className=r.waiting.length?'':'done';
+  if(r.waiting.length){
+    const reasons=new Map();
+    for(const j of r.waiting){const reason=why(p,c,results,j);reasons.set(reason,(reasons.get(reason)||0)+1);}
+    pending.append(node('h3','未安排 · '+r.waiting.length+' 人'),box('chips',...r.waiting.map(j=>chip(j,-1))),text([...reasons].map(([k,v])=>k+' '+v+' 人').join('　')));
+  }else if(roster)pending.textContent=r.pending?'所有人都已分场，请再确认标注待定的 '+r.pending+' 人。':'所有已回复的人都有明确可参加的场次。';
+}
+for(const value of gaps)$('gap').add(new Option(value?value+' 分钟':'不预留',value));
+$('minimum').onchange=()=>tryModify({minimum:$('minimum').valueAsNumber});
+$('gap').onchange=()=>tryModify({gap:+$('gap').value});
+$('flex').onchange=()=>tryModify({flex:$('flex').checked});
+$('batch').onclick=()=>{
+  const size=number(c.caps[0],0,100,'allSize');
+  popup('统一名额',field('每场人数上限',size),text('所有候选时间都会更新，包括设为 0 的场次。'),
+    box('actions',act('应用',()=>handle(()=>{modify({caps:p.times.map(()=>size.valueAsNumber)});dismiss();}),'applySize')));
+  size.focus();size.select();
+};
+$('unpinAll').onclick=()=>popup('解除全部固定',text('重新按所有人的原始选择分配，本页固定的座位会释放。'),
+  box('actions',act('解除并重排',()=>handle(()=>{modify({pins:p.votes.map(()=>-1)});dismiss();}),'clearPins')));
+$('reset').onclick=()=>popup('恢复默认条件',text('保留名单和原始时间，恢复为名额充足、最少 1 人、场间不休息、仅接受明确可以的安排。所有固定座位会释放。'),
+  box('actions',act('恢复并重排',()=>handle(()=>{modify(initial(p));dismiss();}),'resetSettings')));
+function assignment(i){return i<0?'未安排':mark(i)+' 场';}
+function roster(){
+  const list=box('list'),q=input('search','','search');q.placeholder='搜索称呼';q.setAttribute('aria-label','搜索称呼');
+  function fill(){
+    const term=keyOf(q.value);list.replaceChildren();
+    for(const [j,v] of p.votes.entries()){
+      if(!keyOf(v.name).includes(term))continue;
+      const info=box('',node('strong',v.name+' · '+assignment(results.best.who[j])+(c.pins[j]>=0?'（固定）':'')),
+        text([...v.code].map((x,i)=>mark(i)+' '+names[x]).join('　')));
+      list.append(box('voter',info,button('查看',()=>person(j))));
+    }
+    if(!list.children.length)list.append(text('没有匹配的称呼。'));
+  }
+  q.oninput=fill;fill();popup('名单与固定场次',q,list);q.focus();
+}
+$('list').onclick=roster;
+function person(j){
+  const v=p.votes[j],curr=results.best.who[j],fixed=c.pins[j];
+  const summary=curr<0?'未安排 · '+why(p,c,results,j):'已分到 '+assignment(curr)+(fixed>=0?'，已固定':'');
+  const choices=[];
+  function previewPin(i){
+    const pins=c.pins.slice();pins[j]=i;
+    handle(()=>{
+      const next=compute(p,{...c,pins}).best,old=results.best;
+      const diffs=next.who.flatMap((to,k)=>to===old.who[k]?[]:[messageLine(k,old.who[k],to)]);
+      function messageLine(k,a,b){return text(p.votes[k].name+'　'+assignment(a)+' → '+assignment(b));}
+      const info=text('明确可以 '+old.yes+' → '+next.yes+' 人，待定 '+old.pending+' → '+next.pending+' 人，未安排 '+old.waiting.length+' → '+next.waiting.length+' 人。');
+      popup(i<0?'解除固定并重排':'固定到 '+mark(i)+' 场',node('strong',v.name),info,
+        box('list',...(diffs.length?diffs:[text('分场名单保持不变，仅更新固定状态。')])),
+        box('actions',button('返回',()=>person(j)),act('确认重排',()=>handle(()=>{modify({pins},'已按固定条件重新分场。');dismiss();}),'pinConfirm')));
+    });
+  }
+  for(const [i,t] of p.times.entries()){
+    const code=v.code[i],disabled=code==='0'||code==='?'&&!c.flex||!results.available[i]||fixed===i;
+    const choose=button('',()=>previewPin(i),'move'+(i===curr?' active':''));
+    choose.disabled=disabled;choose.id='pin'+i;
+    const label=box('',node('strong',mark(i)+' 场　'+span(t,t+p.duration*MIN)),text(names[code]+(t<=results.now?' · 已开始':!results.available[i]?' · 未开放':'')));
+    choose.append(label,tag(fixed===i?'已固定':disabled?'不可选':'固定到此',disabled?'grey':''));
+    choices.push(choose);
+  }
+  const bottom=box('actions',button('返回名单',roster,'link'));
+  if(fixed>=0)bottom.append(act('解除固定',()=>previewPin(-1),'release'));
+  popup(v.name,tag(summary),text('选一个时间预览对其他人的影响。固定后重算时会保留该位置。'),...choices,bottom);
+}
+function saveState(){
+  download('分场方案-'+p.id+'.json',planText(p,c),'application/json');
+  changed=false;$('save').textContent='保存方案';note('已生成进度文件，含投票、固定座位和开场条件。请保管好名单。');
+}
+$('save').onclick=saveState;
+function switchGuard(){
+  const confirm=input('checkbox','','agree');
+  const wrap=box('');wrap.hidden=!changed;
+  const label=node('label','','agree');
+  label.append(confirm,node('span','已保留要用的进度，可以切换本页内容'));
+  wrap.append(box('between',text('当前页面有未保存的调整。'),button('先保存',saveState,'link')),label);
+  return {wrap,check:()=>{if(changed&&!confirm.checked)fail('请先保存当前方案，或确认切换本页内容');}};
+}
+$('open').onclick=()=>$('file').click();
+$('file').onchange=async()=>{
+  const file=$('file').files[0];$('file').value='';if(!file)return;
+  try{
+    if(file.size>100000)fail('进度文件超过 100 KB，请核对所选文件');
+    const raw=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+    const next=readState(raw);
+    if($('dialog').open)fail('请关闭当前窗口后重试');
+    const check=switchGuard(),source=next.poll;
+    const expired=source.times.filter(t=>t<=Date.now()).length;
+    const expiredLocks=next.config.pins.filter(i=>i>=0&&source.times[i]<=Date.now()).length;
+    const parts=[node('strong',source.title),text(source.id+' · '+source.votes.length+' 人已回复，'+source.times.length+' 个时间，每场 '+source.duration+' 分钟。')];
+    if(expired)parts.push(node('div',expired+' 个时间已开始，将从计算中排除。'+(expiredLocks?'继续会解除 '+expiredLocks+' 个过期的固定位置。':''),'message bad'));
+    popup('打开名单与条件',...parts,check.wrap,box('actions',button('取消',dismiss),
+      act('确认载入',()=>handle(()=>{
+        check.check();
+        const cfg={...next.config,pins:next.config.pins.map(i=>i>=0&&source.times[i]<=Date.now()?-1:i)};
+        install({poll:source,config:cfg},false,!!expiredLocks);
+        dismiss();note('已按当前时间重新计算。源文件没有改动。');
+      }),'load')));
+  }catch(e){note(e.message+'。原方案保持不变。',true);}
+};
+$('manual').onclick=()=>{
+  const heading=input('text','','subject');heading.placeholder='例如 社团体验课';heading.maxLength=60;
+  const duration=number(60,5,720,'duration'),seats=number(8,1,100,'seats');
+  const times=box('');times.id='entryTimes';
+  const start=Math.floor((Date.now()+ZONE)/DAY)*DAY-ZONE+DAY+10*60*MIN;
+  const add=act('＋ 添加时间',()=>{
+    let t=start+times.children.length*DAY;
+    try{const fields=times.lastElementChild.querySelectorAll('input');t=beijing(fields[0].value,fields[1].value)+DAY;}catch{}
+    addRow(t);
+  },'addRow','link');
+  function renumber(){
+    for(const [i,row] of [...times.children].entries()){
+      row.firstChild.textContent=mark(i);
+      row.lastChild.disabled=times.children.length<=1;
+      for(const field of row.querySelectorAll('input'))field.setAttribute('aria-label',mark(i)+(field.type==='date'?' 日期':' 时间'));
+    }
+    add.disabled=times.children.length>=8;
+  }
+  function addRow(t){
+    const dateBox=input('date',day(t)),clock=input('time',time(t));
+    dateBox.min='2000-01-01';dateBox.max='2099-12-31';
+    const row=box('row',letter(0),dateBox,clock,button('移除',()=>{row.remove();renumber();},'link'));
+    times.append(row);renumber();
+  }
+  addRow(start);addRow(start+DAY);
+  const raw=node('textarea');raw.id='entries';raw.rows=4;raw.maxLength=12000;
+  raw.placeholder='小林 10\n阿远 01\n小季 1?';
+  const guard=switchGuard();
+  popup('手动录入分场需求',field('主题',heading),box('fields',field('每场时长（分钟）',duration),field('每场名额',seats)),
+    box('between',node('h3','候选时间 · 北京'),add),times,field('名单 · 每行一个人',raw),
+    text('按 A、B 等时间顺序填写。1 可以，? 待定，0 不行。支持粘贴表格中的称呼和每场选择，不含表头。最多 100 人。'),
+    guard.wrap,box('actions',button('取消',dismiss),act('开始分场',()=>handle(()=>{
+      guard.check();
+      const values=[...times.children].map(row=>{const [d,h]=row.querySelectorAll('input');return beijing(d.value,h.value);});
+      const poll=manualPoll(heading.value,values,duration.valueAsNumber,raw.value);
+      const config=initial(poll);
+      if(!intRange(seats.valueAsNumber,1,100))fail('名额请填写 1 到 100 的整数');
+      config.caps.fill(seats.valueAsNumber);
+      install({poll,config},false,true);dismiss();
+    }),'start')));
+};
+$('export').onclick=()=>{
+  if(results.best.open.some(i=>p.times[i]<=Date.now())){note('已有安排过期，请先调整条件重新计算。',true);return;}
+  const all=node('select');all.id='which';all.add(new Option('所有已开场次','-1'));
+  for(const i of results.best.open)all.add(new Option(mark(i)+' 场 · '+span(p.times[i],p.times[i]+p.duration*MIN),i));
+  const names=input('checkbox','','withNames'),label=node('label','','agree');
+  label.append(names,node('span','在文案中包含已分场人员的称呼'));
+  const area=node('textarea');area.id='draft';area.readOnly=true;area.rows=9;
+  function refresh(){area.value=formatSheet(p,results.best,names.checked,+all.value);warn();}
+  all.onchange=names.onchange=refresh;refresh();
+  const ics=act('下载日历',()=>handle(()=>{
+    const body=ical(p,results.best,+all.value);
+    download('分场日历-'+p.id+(+all.value<0?'':'-'+mark(+all.value))+'.ics',body,'text/calendar');
+    dismiss();note('已生成待确认日历，不含名单或提醒。尚未写入日历。');
+  }),'downloadIcs');
+  popup('导出分场安排',field('导出范围',all),label,field('通知文案预览',area),
+    text('文案默认不含称呼。日历只包含主题、场次和起止时间，始终不含人员信息。所有内容均由你决定是否分享。'),
+    box('actions',act('复制文案',()=>copyArea(area,$('alert')),'copy',''),act('保存文本',()=>download('分场通知-'+p.id+'.txt',area.value,'text/plain'),'downloadText',''),ics));
+};
+$('how').onclick=()=>popup('如何选出这份安排',
+  text('先排除已开始、名额为零、人数不足的时间。只有满足场间休息、每场人数上下限和所有固定座位的组合才会入选。'),
+  text('先让尽可能多的人分到明确可以的场次。开启待定补位后，再让尽可能多的待定人员得到位置。待定也占用名额，开场前需确认。'),
+  text('以上人数相同时，优先少开场。场数也相同时，尽量均衡每场人数。候选上限表示最多开几场，实际场次可能更少。'),
+  text('每人最多参加一场。同样合适的方案可能有多种，结果不代表报名先后。可手动固定个别人，再预览重排影响。'));
+$('help').onclick=()=>popup('分场助手怎么用',
+  node('h3','准备名单'),text('从「约时投票」点击「保存进度」，在这里打开对应的 .json 文件。也可直接手动录入，或粘贴由称呼和各场选择组成的表格。'),
+  node('h3','设定条件'),text('按教室、场地或主持人的实际情况设置各场名额、开场最低人数和休息时间。0 个名额表示不开该场。点击上限对比各方案。'),
+  node('h3','固定位置'),text('在结果或名单里点击称呼，可将位置固定到允许的时间，并在确认前核对变更。已固定的位置不会被自动挪走。'),
+  node('h3','保存与导出'),text('保存方案会把名单和全部条件写入本地 JSON。下次载入时会按当前时间重新计算。导出安排可以生成通知文案或日历。不会自动联系参与人。'));
+install(demoData(),true);</script>
+</body></html>

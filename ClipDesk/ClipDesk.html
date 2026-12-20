@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>片段笔记台 · DAYMARK</title>
+<style>:root{--ink:#193338;--muted:#537073;--teal:#09695c;--line:#d7e0da;--pale:#e6f2eb}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#f3f5ef;color:var(--ink);font:15px/1.65 system-ui,"Microsoft YaHei","PingFang SC",sans-serif}
+main{max-width:1160px;width:92%;margin:auto;padding-bottom:32px}
+.row,header,.hero,.between,.brand,.modes,.tagline{display:flex;align-items:center;gap:10px}
+header,.between,.hero{justify-content:space-between}
+header{padding:18px 0;border-bottom:1px solid #ccd7cf}
+.brand{letter-spacing:2px;font-weight:750;font-size:16px}
+.brand span{display:grid;place-items:center;background:var(--teal);color:white;border-radius:11px;padding:7px}
+svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;fill:none}
+.local,.small,.stat,.tip,#qty,#rate,small{color:var(--muted);font-size:13px}
+.local:before{content:"";width:8px;height:8px;background:#169379;border-radius:50%;display:inline-block;margin-right:7px}
+h1,h2,p,blockquote{margin:0}
+h1{font-size:36px;letter-spacing:-1px;line-height:1.4}h2{font-size:18px}
+.hero{padding:24px 0 19px;flex-wrap:wrap;gap:14px}.hero p{color:var(--muted);margin-top:4px}
+button,input,textarea,select,a.return{min-width:0;max-width:100%;color:var(--ink);background:white;font:inherit;border:1px solid #cbd8d1;border-radius:9px;padding:8px 12px}
+button,a.return{cursor:pointer;font-size:14px;font-weight:560;white-space:nowrap}
+button:hover,a.return:hover{background:#eff6f0;border-color:#9ab7aa}
+button.primary{background:var(--teal);color:white;border-color:var(--teal)}
+button.primary:hover{background:#054f45}
+button.bare{color:var(--teal);background:transparent;border-color:transparent;padding:5px}
+button.bare:hover{text-decoration:underline}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:2px solid #228b73;outline-offset:2px}
+#message{border-radius:11px;background:#e1ede5;color:#1c594d;padding:10px 16px;font-size:14px;margin-bottom:16px;white-space:pre-line;overflow-wrap:anywhere}
+#message.error,.err{background:#fff0de;color:#893c12}
+.columns{display:grid;grid-template-columns:282px minmax(0,1fr);gap:18px;align-items:start}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 1px #22352c04}
+.library,.align{padding:17px}.panel+.panel{margin-top:14px}
+nav{display:grid;gap:5px;margin-top:12px;max-height:430px;overflow:auto;scrollbar-width:thin}
+nav button{text-align:left;white-space:normal;display:flex;align-items:center;gap:9px;padding:11px;border:0;background:transparent}
+nav button[aria-pressed=true]{background:var(--pale);color:var(--teal)}
+nav .title{flex:1;min-width:0;overflow-wrap:anywhere}
+nav small{display:block;margin-top:2px;font-size:12px;font-weight:450}
+nav b{background:#f2f4f1;border-radius:6px;font-size:12px;min-width:23px;text-align:center;padding:2px 5px}
+nav button[aria-pressed=true] b{background:white}
+.align p{margin-top:8px}.align label{display:block;font-size:13px;margin:10px 0 5px}.align input{flex:1}
+.tip{padding:18px 12px}.tip p{margin-top:4px}
+.desk{padding:19px 23px}
+.modes{gap:4px;background:#f1f4f0;border-radius:10px;padding:4px}
+.modes button{background:transparent;color:var(--muted);border:none;padding:7px 15px}
+.modes button[aria-pressed=true]{background:white;box-shadow:0 1px 5px #22352c18;color:var(--teal)}
+.search{margin:16px 0 12px;position:relative}
+.search svg{position:absolute;left:13px;top:12px;width:19px;height:19px;color:var(--muted)}
+.search input{display:block;width:100%;padding-left:41px}
+.stat{gap:6px;flex-wrap:wrap;margin-bottom:10px}.stat label{white-space:nowrap;cursor:pointer}
+input[type=checkbox]{accent-color:var(--teal);vertical-align:middle;width:15px;height:15px;margin:0}
+article{border-top:1px solid #e2e9e3;padding:16px 0 17px}
+article .head{align-items:flex-start}
+.tagline{min-width:0;gap:10px}
+.time{white-space:nowrap;background:#eef3f1;color:#096555;border-radius:6px;font:600 13px/1.6 ui-monospace,Consolas,monospace;padding:3px 7px}
+.name{font-size:13px;color:var(--muted);min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+article .row{gap:9px;flex-shrink:0}
+article button.bare,a.return{font-size:13px;padding:2px 4px}
+a.return{text-decoration:none;border:0;color:var(--teal)}
+blockquote{border-left:3px solid #82b6a8;padding:4px 0 4px 14px;font-size:16px;line-height:1.8;margin-top:11px;overflow-wrap:anywhere;white-space:pre-wrap}
+.note{margin-top:10px;line-height:1.7;font-size:14px;overflow-wrap:anywhere}
+.note span{font-weight:600;font-size:12px;color:#885021;background:#fff1d9;padding:3px 6px;margin-right:9px;border-radius:6px}
+.noquote{margin-top:9px;color:#836842;font-size:13px}
+mark{background:#fce1a6;color:inherit;border-radius:3px}
+.empty{text-align:center;color:var(--muted);padding:50px 4px}.more{justify-content:center}
+dialog{border:1px solid var(--line);border-radius:17px;max-width:94vw;width:500px;padding:21px 23px;color:var(--ink);max-height:89vh;overflow:auto;box-shadow:0 18px 70px #0a26322e}
+dialog::backdrop{background:#0e2a3070}
+#fields{display:grid;gap:13px;margin:14px 0;font-size:14px;overflow-wrap:anywhere}
+#fields p{white-space:pre-line}
+#fields label{font-weight:600;flex:1;min-width:0}
+#fields input,#fields textarea,#fields select{width:100%;font-weight:400;display:block;margin-top:4px}
+textarea{resize:vertical}#accept{width:100%;padding:10px}
+.err{white-space:pre-line;padding:10px;margin:10px 0;border-radius:8px}
+@media(max-width:910px){.columns{grid-template-columns:235px minmax(0,1fr);gap:12px}.desk{padding:16px}.library,.align{padding:14px}.toolbar,.head{flex-wrap:wrap}.tagline{max-width:100%}.modes button{padding:6px 11px}.actions{flex-wrap:wrap}.hero{padding:18px 0}}
+@media(max-width:735px){.columns{grid-template-columns:minmax(0,1fr)}aside{min-width:0}.tip{display:none}h1{font-size:30px}.library,.align{padding:13px}.local{display:none}.brand{font-size:14px}header{padding:13px 0}.hero p{font-size:14px}.actions{gap:7px}.actions button{font-size:13px;padding:8px 9px}nav{display:flex;overflow:auto;gap:8px;margin-top:7px}nav button{flex:none;max-width:220px;padding:8px 10px;border:1px solid #e1e8e3}nav .title{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.desk{padding:13px}.toolbar{gap:6px}.toolbar button{font-size:13px;padding:6px 8px}.name{font-size:12px}.tagline{flex-wrap:wrap;gap:5px}.head{gap:5px}blockquote{font-size:15px}.stat{font-size:12px}.time{font-size:12px}.head .row{gap:6px}.item{min-width:0}.align .row{max-width:300px}}</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand"><span><svg viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></svg></span>DAYMARK</div>
+  <div class="row"><span class="local">本地处理</span><button class="bare" id="help">使用说明</button></div>
+</header>
+<div class="hero">
+  <div><h1>片段笔记台</h1><p>把时间标记和字幕对齐，找回当时听到的那句话。</p></div>
+  <div class="row actions">
+    <button id="load" class="primary">导入笔记或工作区</button><button id="attach">添加字幕</button><button id="save">保存工作区</button>
+    <input type="file" id="notesFile" accept=".md,.markdown,.json" multiple hidden>
+    <input type="file" id="subFile" accept=".srt,.vtt" hidden>
+  </div>
+</div>
+<div id="message" role="status"></div>
+<div class="columns">
+  <aside>
+    <div class="panel library">
+      <div class="between"><h2>节目</h2><span id="qty"></span></div>
+      <nav id="episodes" aria-label="节目列表"></nav>
+    </div>
+    <div class="panel align" id="alignment" hidden>
+      <h2>字幕校准</h2>
+      <p class="small">正数让字幕晚出现，负数让字幕提前。仅调整当前节目。</p>
+      <form id="shiftForm">
+        <label for="shift">时间偏移（秒）</label>
+        <div class="row"><input type="number" id="shift" min="-3600" max="3600" step=".001" required><button>应用</button></div>
+      </form>
+      <p id="rate"></p>
+    </div>
+    <div class="tip"><strong>文件保留在本机</strong><p>关闭页面后不会保留进度。请用「保存工作区」下载 JSON，下次导入即可继续整理。</p></div>
+  </aside>
+  <section class="panel desk">
+    <div class="between toolbar">
+      <div class="modes"><button id="clips" aria-pressed="true">片段笔记</button><button id="subs" aria-pressed="false">字幕全文</button></div>
+      <button id="export" title="只导出当前筛选的全部片段">导出 Markdown</button>
+    </div>
+    <div class="search">
+      <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+      <input type="search" aria-label="搜索内容" id="q" placeholder="搜索节目、笔记或字幕原文">
+    </div>
+    <div class="between stat"><span id="result" aria-live="polite"></span><label id="missLabel"><input type="checkbox" id="miss"> 只看没有字幕的片段</label></div>
+    <div id="items"></div>
+    <div class="row more"><button id="next" hidden>再显示 40 条</button></div>
+  </section>
+</div>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle">
+  <div class="between"><h2 id="modalTitle"></h2><button id="cancel" class="bare">取消</button></div>
+  <form id="editor"><div id="fields"></div>
+    <p class="err" id="problem" role="alert" hidden></p>
+    <button id="accept" class="primary">确认</button>
+  </form>
+</dialog>
+<script>'use strict';
+const LIMIT={files:30,bytes:16*1024*1024,episodes:150,clips:10000,cues:60000,offset:3600000};
+const fail=m=>{throw new Error(m);};
+const clean=s=>String(s??'').replace(/\u0000/g,'').replace(/\s+/g,' ').trim();
+function textField(x,len){
+  if(typeof x!=='string'||x.length>len)fail('文字字段无效或过长');
+  return clean(x);
+}
+const stamp=n=>[Math.floor(n/3600),Math.floor(n/60)%60,n%60].slice(n>=3600?0:1).map(s=>String(s).padStart(2,'0')).join(':');
+function seconds(text){
+  const m=text.trim().match(/^(?:(\d{1,3}):)?(\d{1,2}):([0-5]\d)$/);
+  if(!m||+m[2]>59)fail('时间请写成 05:20 或 01:05:20');
+  return +(m[1]||0)*3600+(+m[2])*60+(+m[3]);
+}
+function span(a,b){
+  if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<=a||b>999999)fail('片段时间无效，结束时间必须晚于开始时间');
+  return {a,b};
+}
+function offsetMs(v){
+  if(!/^[+-]?\d{1,4}(\.\d{1,3})?$/.test(String(v).trim())||Math.abs(Number(v))>3600)fail('偏移量请填 -3600 到 3600 秒，最多三位小数');
+  return Math.round(Number(v)*1000);
+}
+function source(raw,clip=false){
+  const u=new URL(raw);
+  if(u.protocol!=='https:'||u.port||u.username||u.password)fail('节目链接不符合原脚本格式');
+  let link,platform;
+  if(u.hostname==='www.bilibili.com'&&/^\/video\/(?:BV\w+|av\d+)\/?$/i.test(u.pathname)){
+    const p=u.searchParams.get('p')||'1';
+    if(!/^[1-9]\d{0,4}$/.test(p))fail('分 P 编号无效');
+    platform='B 站 · P'+p;link=u.origin+u.pathname.replace(/\/?$/,'/')+'?p='+p;
+  }else if(u.hostname==='www.xiaoyuzhoufm.com'&&/^\/episode\/[a-z\d]+\/?$/i.test(u.pathname)){
+    link=u.origin+u.pathname.replace(/\/$/,'');platform='小宇宙';
+  }else fail('仅接受「留一段」导出的 B 站和小宇宙链接');
+  if(!clip)return {link,platform};
+  const hit=u.hash.match(/^#clipnote=(\d{1,6})-(\d{1,6})$/);
+  if(!hit)fail('缺少片段时间标记');
+  return {link,platform,...span(+hit[1],+hit[2])};
+}
+function jump(ep,c) {
+  if(!ep.link)return '';
+  return ep.link+(ep.link.startsWith('https://www.bilibili.com/')?'&t='+c.a:'')+'#clipnote='+c.a+'-'+c.b;
+}
+function episode(title,link='',id='') {
+  const src=link?source(link):{link:'',platform:'本地字幕'};
+  const key=src.link||(id||'local-'+crypto.randomUUID());
+  if(!src.link&&!/^local-[a-zA-Z0-9-]{1,64}$/.test(key))fail('本地来源编号无效');
+  return {...src,id:key,title:textField(title,500)||'未命名节目',offset:0,cues:[],clips:[]};
+}
+const clipKey=c=>c.a+'-'+c.b;
+function mergeClips(ep,items) {
+  const map=new Map(ep.clips.map(c=>[clipKey(c),{...c}]));
+  let added=0,repeated=0;
+  for(const c of items){
+    const key=clipKey(c),prior=map.get(key);
+    if(!prior){map.set(key,{...c});added++;continue;}
+    repeated++;
+    if(c.note&&prior.note!==c.note&&!prior.note.split(' ｜ ').includes(c.note)){
+      prior.note=textField([prior.note,c.note].filter(Boolean).join(' ｜ '),4000);
+    }
+    if(!prior.quote&&c.quote)prior.quote=c.quote;
+  }
+  ep.clips=[...map.values()].sort((a,b)=>a.a-b.a||a.b-b.b);
+  return {added,repeated};
+}
+const esc=s=>clean(s).replace(/[\\\x60*_[\]<>#|!]/g,'\\$&');
+const unesc=s=>clean(s).replace(/\\([\\\x60*_[\]<>#|!])/g,'$1');
+function markdown(text) {
+  const episodes=new Map();
+  let title='未命名节目',local='',last=null;
+  let count=0;
+  for(const row of text.replace(/^\uFEFF/,'').split(/\r\n?|\n/)){
+    const line=row.trim();
+    if(!line)continue;
+    if(/^#{1,2}\s/.test(line)){title=unesc(line.replace(/^#+\s+/,''));last=null;local='';continue;}
+    const h=line.match(/^<!-- clipdesk:(local-[\w-]+) -->$/);
+    if(h){local=h[1];continue;}
+    if(line.startsWith('> ')&&last){last.quote=textField([last.quote,unesc(line.slice(2))].join(' '),30000);continue;}
+    if(!/^[-*]\s+\[/.test(line)){last=null;continue;}
+    const match=line.match(/^[-*]\s+\[([\d:]+)\s*[–—-]\s*([\d:]+)\](?:\(([^()\s]+)\))?(?:\s+(.*))?$/);
+    if(!match)fail('有片段行格式不完整，请检查时间和回听链接');
+    const a=seconds(match[1]),b=seconds(match[2]);
+    let src;
+    if(match[3]){
+      src=source(match[3],true);
+      if(a!==src.a||b!==src.b)fail('片段显示时间与回听链接不一致');
+    }else if(!local)fail('无法识别片段来源');
+    const id=src?.link||local;
+    if(!episodes.has(id))episodes.set(id,episode(title,src?.link||'',id));
+    last={...span(a,b),note:textField(unesc(match[4]||''),4000),quote:''};
+    episodes.get(id).clips.push(last);
+    if(++count>LIMIT.clips)fail('片段过多，请分批导入');
+  }
+  if(!count)fail('没有识别到片段，请选「留一段」导出的 Markdown');
+  return [...episodes.values()];
+}
+function subTime(t){
+  const m=t.match(/^(?:(\d{1,3}):)?([0-5]?\d):([0-5]\d)[,.](\d{1,3})$/);
+  if(!m)fail('字幕时间无法识别');
+  return ((+(m[1]||0)*60+Number(m[2]))*60+Number(m[3]))*1000+Number(m[4].padEnd(3,'0'));
+}
+function phrase(s){
+  return clean(s.replace(/<[^>\r\n]{1,200}>/g,'').replace(/\{\\[^}]{1,150}\}/g,'')
+    .replace(/&(lt|gt|amp|quot|nbsp|apos|#39);/gi,(_,k)=>({lt:'<',gt:'>',amp:'&',quot:'"',nbsp:' ',apos:"'",'#39':"'"})[k.toLowerCase()]));
+}
+function readSubs(raw){
+  const list=[],seen=new Set();
+  let skipped=0;
+  for(const block of raw.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').split(/\n[ \t]*\n+/)){
+    const lines=block.trim().split('\n');
+    if(!lines[0]||/^(NOTE|STYLE|REGION)(?:\s|$)/.test(lines[0]))continue;
+    const i=lines.findIndex(row=>row.includes('-->'));
+    if(i<0){if(!/^WEBVTT/.test(lines[0]))skipped++;continue;}
+    const m=lines[i].trim().match(/^(\S+)\s*-->\s*(\S+)(?:\s+.*)?$/);
+    let a,b;
+    try{if(!m)fail('格式');a=subTime(m[1]);b=subTime(m[2]);}
+    catch{skipped++;continue;}
+    if(lines.slice(i+1).some(s=>s.includes('-->')))fail('字幕条目之间缺少空行，请检查字幕文件');
+    const text=phrase(lines.slice(i+1).join(' '));
+    if(!text||b<=a||b>999999000||text.length>6000){skipped++;continue;}
+    const key=JSON.stringify([a,b,text]);
+    if(seen.has(key))continue;
+    seen.add(key);list.push({a,b,text});
+    if(list.length>LIMIT.cues)fail('字幕超过 6 万行，请分段处理');
+  }
+  if(!list.length)fail('未找到有效字幕，请使用 UTF-8 编码的 SRT 或 WebVTT 文件');
+  return {cues:list.sort((x,y)=>x.a-y.a||x.b-y.b),skipped};
+}
+// Prefix maxima retain long overlapping cues in a binary search.
+const prefixCache=new WeakMap();
+function excerpt(ep,c) {
+  if(!ep.cues.length)return c.quote||'';
+  let end=prefixCache.get(ep.cues);
+  if(!end){
+    let max=0;end=ep.cues.map(q=>max=Math.max(max,q.b));prefixCache.set(ep.cues,end);
+  }
+  const start=c.a*1000-ep.offset,stop=c.b*1000-ep.offset;
+  let left=0,right=end.length;
+  while(left<right){
+    const mid=(left+right)>>1;
+    if(end[mid]<=start)left=mid+1;else right=mid;
+  }
+  const lines=[];
+  for(let i=left;i<end.length&&ep.cues[i].a<stop;i++){
+    const q=ep.cues[i];
+    if(q.b>start&&lines.at(-1)!==q.text)lines.push(q.text);
+  }
+  return lines.join(' ');
+}
+function fromCue(ep,q){
+  const a=Math.max(0,Math.floor((q.a+ep.offset)/1000)), b=Math.ceil((q.b+ep.offset)/1000);
+  if(b<=a||b>999999)return null;
+  return {a,b,note:'',quote:''};
+}
+function writeMarkdown(entries) {
+  const out=[];
+  let previous;
+  for(const {ep,c,quote} of entries) {
+    if(ep.id!==previous){
+      previous=ep.id;
+      out.push('# '+esc(ep.title),'',ep.link||'<!-- clipdesk:'+ep.id+' -->','');
+    }
+    const url=jump(ep,c);
+    out.push('- ['+stamp(c.a)+' – '+stamp(c.b)+']'+(url?'('+url+')':'')+(c.note?' '+esc(c.note):''));
+    if(quote)out.push('  > '+esc(quote));
+    out.push('');
+  }
+  return out.join('\n');
+}
+function ensureSize(data) {
+  if(data.length>LIMIT.episodes||data.reduce((v,ep)=>v+ep.clips.length,0)>LIMIT.clips||
+    data.reduce((v,ep)=>v+ep.cues.length,0)>LIMIT.cues)fail('超过容量，请拆为多个工作区（最多 150 个节目、1 万个片段、6 万条字幕）');
+  if(new Blob([snapshot(data)]).size>LIMIT.bytes)fail('工作区超过 16 MB，请分批处理');
+}
+function snapshot(data) {return JSON.stringify({kind:'daymark.clipdesk',version:1,episodes:data});}
+function restore(raw) {
+  const obj=JSON.parse(raw);
+  if(obj?.kind!=='daymark.clipdesk'||obj.version!==1||!Array.isArray(obj.episodes)||!obj.episodes.length)
+    fail('请选择本工具导出的工作区 JSON');
+  const ids=new Set();
+  const result=obj.episodes.map(item=>{
+    const ep=episode(item.title,item.link,item.id);
+    if(ids.has(ep.id)||!Array.isArray(item.clips)||!Array.isArray(item.cues))fail('工作区结构有误或节目重复');
+    ids.add(ep.id);
+    if(!Number.isInteger(item.offset)||Math.abs(item.offset)>LIMIT.offset)fail('字幕偏移量无效');
+    ep.offset=item.offset;
+    ep.cues=item.cues.map(q=>{
+      if(!Number.isInteger(q.a)||!Number.isInteger(q.b)||q.a<0||q.b<=q.a||q.b>999999000)fail('字幕时间超出范围');
+      return {a:q.a,b:q.b,text:textField(q.text,6000)};
+    }).sort((x,y)=>x.a-y.a);
+    mergeClips(ep,item.clips.map(c=>({...span(c.a,c.b),note:textField(c.note,4000),quote:textField(c.quote,30000)})));
+    return ep;
+  });
+  ensureSize(result);
+  return result;
+}
+
+const $=id=>document.getElementById(id);
+const make=(tag,text='',cls='')=>{
+  const n=document.createElement(tag);
+  if(text)n.textContent=text;
+  if(cls)n.className=cls;
+  return n;
+};
+function button(label,fn,cls='bare'){
+  const btn=make('button',label,cls);btn.type='button';btn.onclick=fn;return btn;
+}
+function msg(text,err=false){
+  $('message').textContent=text;$('message').classList.toggle('error',err);
+}
+function field(label,type,value){
+  const n=make(type==='textarea'?'textarea':'input');
+  if(type!=='textarea')n.type=type;
+  else n.rows=3;
+  n.value=value;
+  const box=make('label',label);box.append(n);
+  return {box,n};
+}
+function modal(title,parts,yes,fn){
+  $('modalTitle').textContent=title;
+  $('problem').hidden=true;
+  $('fields').replaceChildren(...parts);
+  $('accept').textContent=yes;
+  $('editor').onsubmit=e=>{
+    e.preventDefault();
+    try{fn();$('modal').close();}
+    catch(err){$('problem').textContent=err.message;$('problem').hidden=false;}
+  };
+  $('modal').showModal();
+}
+$('cancel').onclick=()=>$('modal').close();
+function download(name,str,mime){
+  const a=make('a');a.download=name;
+  a.href=URL.createObjectURL(new Blob([str],{type:mime+';charset=utf-8'}));
+  document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),12000);
+}
+let data=[],scope='',view='clips',demo=true,dirty=false,shown=40;
+function sample(){
+  const a=episode('给想法留一点空白','','local-demo-a'),b=episode('城市散步手记','','local-demo-b');
+  a.platform='示例播客';b.platform='示例视频 · P2';
+  a.cues=[
+    [7,12,'拿起笔的时候，先不要急着写标题。'],
+    [12,17,'把今天最想弄明白的问题，写在纸的正中间。'],
+    [18,24,'沿着这个问题往外画，看看能不能找到三条不同的路。'],
+    [47,53,'笔记的价值，在于下次用得上它的时候，能找回来。'],
+    [53,60,'所以我会记下当时为什么觉得这句话重要。'],
+    [80,88,'每周抽十分钟，给旧笔记加上一条新的想法。']
+  ].map(([x,y,text])=>({a:x*1000,b:y*1000,text}));
+  a.clips=[{a:12,b:24,note:'下一次讨论先从问题出发。',quote:''},{a:45,b:60,note:'摘录时加一句自己的理解。',quote:''}];
+  b.cues=[
+    {a:35000,b:40500,text:'我给散步定了一个小任务，专门寻找路口的老招牌。'},
+    {a:41000,b:52000,text:'有了这个任务，同一条街走第二次，也会看到没注意过的细节。'}
+  ];
+  b.clips=[{a:34,b:52,note:'周末带着相机走一趟。',quote:''}];
+  data=[a,b];
+  msg('正在展示示例。导入「留一段」的 Markdown，或直接添加 SRT / VTT 字幕，即可开始。关闭前请保存工作区。');
+}
+function include(ep){return !scope||scope===ep.id;}
+function current(){return data.find(ep=>ep.id===scope);}
+function mode(next){view=next;shown=40;render();}
+function choose(id){
+  scope=id;shown=40;
+  if(view==='subs'&&current()&&!current().cues.length)view='clips';
+  render();
+}
+function newData(eps,summary,changed=true){
+  data=eps;demo=false;dirty=changed;scope=eps.length===1?eps[0].id:'';
+  $('q').value='';$('miss').checked=false;
+  mode(eps.some(ep=>ep.clips.length)?'clips':'subs');
+  msg(summary);
+}
+function inputList(){
+  const eps=data.filter(include);
+  const words=clean($('q').value).toLowerCase().split(/\s+/).filter(Boolean);
+  const matches=(...text)=>{if(!words.length)return true;const s=text.join(' ').toLowerCase();return words.every(w=>s.includes(w));};
+  const rows=[];
+  for(const ep of eps){
+    if(view==='clips'){
+      for(const c of ep.clips){
+        const quote=excerpt(ep,c);
+        if($('miss').checked&&quote)continue;
+        if(matches(ep.title,ep.platform,c.note,quote,stamp(c.a),stamp(c.b)))rows.push({ep,c,quote});
+      }
+    }else{
+      const saved=new Set(ep.clips.map(clipKey));
+      for(const q of ep.cues){
+        const c=fromCue(ep,q);
+        if(!c||!matches(ep.title,ep.platform,q.text,stamp(c.a)))continue;
+        rows.push({ep,c,quote:q.text,saved:saved.has(clipKey(c))});
+      }
+    }
+  }
+  return rows;
+}
+function mark(node,line){
+  const term=clean($('q').value);
+  if(!term||term.includes(' ')){node.append(line);return;}
+  const low=line.toLowerCase(),word=term.toLowerCase();
+  let pos=0,i;
+  while((i=low.indexOf(word,pos))>=0){
+    node.append(line.slice(pos,i),make('mark',line.slice(i,i+term.length)));pos=i+term.length;
+  }
+  node.append(line.slice(pos));
+}
+function programNav(){
+  const n=$('episodes');
+  n.replaceChildren();$('qty').textContent=data.length+' 个';
+  function add(key,title,hint,count){
+    const b=button('',()=>choose(key),'');
+    const t=make('span',title,'title');if(hint)t.append(make('small',hint));
+    b.append(t,make('b',String(count)));b.setAttribute('aria-pressed',String(key===scope));b.title=title;n.append(b);
+  }
+  add('','所有节目','',data.reduce((s,e)=>s+e.clips.length,0));
+  for(const ep of data)add(ep.id,ep.title,ep.platform+' · '+(ep.cues.length?ep.cues.length+' 条字幕':'未附字幕'),ep.clips.length);
+  const ep=current();
+  $('alignment').hidden=!ep?.cues.length;
+  if(ep?.cues.length){
+    $('shift').value=ep.offset/1000;
+    $('rate').textContent=ep.clips.length?'已匹配 '+ep.clips.filter(c=>excerpt(ep,c)).length+' / '+ep.clips.length+' 个片段':'从字幕全文中摘录第一条笔记。';
+  }
+}
+function edit(ep,c,adding=false){
+  const a=field('开始时间','text',stamp(c.a)),b=field('结束时间','text',stamp(c.b));
+  const range=make('div','','row');range.append(a.box,b.box);
+  const note=field('笔记','textarea',c.note);
+  note.n.maxLength=4000;
+  const example=make('p','','small');
+  function preview(){
+    try{
+      const test=span(seconds(a.n.value),seconds(b.n.value));
+      example.textContent=excerpt(ep,{...test,quote:c.quote})||'这段时间没有对应的字幕。';
+    }catch{example.textContent='时间请写成 05:20 或 01:05:20。';}
+  }
+  a.n.oninput=b.n.oninput=preview;preview();
+  modal(adding?'摘录为片段':'编辑片段',[make('p',ep.title),range,example,note.box],adding?'加入片段笔记':'保存修改',()=>{
+    const change=span(seconds(a.n.value),seconds(b.n.value));
+    if(ep.clips.some(x=>x!==c&&clipKey(x)===clipKey(change)))fail('同一时间段已有笔记，请调整范围。');
+    const copy={...ep,clips:ep.clips.filter(x=>x!==c)};
+    mergeClips(copy,[{...change,note:clean(note.n.value),quote:c.quote||''}]);
+    const next=data.map(x=>x===ep?copy:x);ensureSize(next);data=next;dirty=true;
+    render();msg(adding?'已摘录。切换到「片段笔记」可查看和导出。':'已更新片段，关闭前请保存工作区。');
+  });
+}
+function paint(row){
+  const {ep,c,quote}=row;
+  const card=make('article'),head=make('div','','between head'),left=make('div','','tagline'),actions=make('div','','row');
+  left.append(make('span',stamp(c.a)+' – '+stamp(c.b),'time'),make('span',ep.title,'name'));
+  const url=jump(ep,c);
+  if(url){
+    const a=make('a','回听 ↗','return');
+    a.href=url;a.target='_blank';a.rel='noreferrer noopener';
+    a.title='按需打开原节目，需登录或播放时请手动操作';actions.append(a);
+  }
+  if(view==='clips')actions.append(button('编辑',()=>edit(ep,c)));
+  else if(row.saved)actions.append(make('small','已摘录'));
+  else actions.append(button('摘录',()=>edit(ep,c,true)));
+  head.append(left,actions);card.append(head);
+  if(quote){const q=make('blockquote');mark(q,quote);card.append(q);}
+  else card.append(make('p',ep.cues.length?'这一段没有对应字幕，可编辑时间或校准字幕。':'还没有原文。可添加这期节目的字幕。','noquote'));
+  if(c.note){const n=make('p','','note');n.append(make('span','笔记'));mark(n,c.note);card.append(n);}
+  return card;
+}
+function renderRows(){
+  const rows=inputList();
+  const clips=view==='clips';
+  $('export').disabled=!clips||!rows.length;
+  $('export').textContent=clips?'导出 Markdown':'导出 Markdown';
+  $('missLabel').hidden=!clips;
+  $('result').textContent=clips?rows.length+' 个片段 · '+rows.filter(r=>r.quote).length+' 个有原文':rows.length+' 条字幕 · 选中感兴趣的句子摘录';
+  const container=$('items');
+  container.replaceChildren(...rows.slice(0,shown).map(paint));
+  if(!rows.length)container.append(make('p',$('q').value.trim()?'没有找到匹配项，试试更短的关键词。':clips?($('miss').checked?'当前范围没有缺少原文的片段。':'在「字幕全文」中选择一句，点「摘录」。'):'请给这期节目添加 SRT 或 VTT 字幕。','empty'));
+  $('next').hidden=rows.length<=shown;
+}
+function render(){
+  for(const name of ['clips','subs'])$(name).setAttribute('aria-pressed',String(name===view));
+  programNav();renderRows();
+}
+$('q').oninput=$('miss').onchange=()=>{shown=40;renderRows();};
+$('clips').onclick=()=>mode('clips');$('subs').onclick=()=>mode('subs');
+$('next').onclick=()=>{shown+=40;renderRows();};
+$('shiftForm').onsubmit=e=>{
+  e.preventDefault();
+  try{
+    const ep=current();if(!ep)return;
+    ep.offset=offsetMs($('shift').value);dirty=true;render();
+    msg('已应用 '+ep.offset/1000+' 秒偏移。只有字幕时间移动，原片段链接保持不变。');
+  }catch(err){msg(err.message,true);}
+};
+
+function readFile(file) {
+  return file.arrayBuffer().then(b=>{
+    try{return new TextDecoder('utf-8',{fatal:true}).decode(b);}
+    catch{fail('文件编码无法解析，请另存为 UTF-8 后再试。');}
+  });
+}
+function fileAction(id,trigger,fn) {
+  const input=$(id);
+  $(trigger).onclick=()=>input.click();
+  input.onchange=async()=>{
+    const files=Array.from(input.files);
+    input.value='';
+    if(!files.length)return;
+    $('attach').disabled=$('load').disabled=true;
+    try{
+      if(files.length>LIMIT.files||files.reduce((n,f)=>n+f.size,0)>LIMIT.bytes)fail('每次最多选 30 份文件，总大小不超过 16 MB');
+      await fn(files);
+    }catch(err){msg('没有更改当前内容。'+err.message,true);}
+    finally{$('attach').disabled=$('load').disabled=false;}
+  };
+}
+fileAction('notesFile','load',async files=>{
+  if(files.some(f=>/\.json$/i.test(f.name))){
+    if(files.length!==1)fail('请一次只打开一份工作区 JSON，笔记可在打开后另行导入。');
+    const loaded=restore(await readFile(files[0]));
+    const ready=()=>newData(loaded,'已恢复 '+loaded.length+' 个节目，可继续编辑或添加字幕。',false);
+    if(!demo||dirty)modal('打开已保存的工作区',[make('p','将用新工作区替换页面中的 '+data.length+' 个节目。未保存的修改不会保留。需要保留时，先取消并保存当前工作区。')],'确认切换',ready);
+    else ready();
+    return;
+  }
+  const batch=[];
+  for(const f of files){
+    if(!/\.(md|markdown)$/i.test(f.name))fail('只支持 Markdown 笔记或本工具的工作区 JSON。');
+    try{batch.push(...markdown(await readFile(f)));}
+    catch(e){fail(f.name+' · '+e.message);}
+  }
+  const prior=demo?[]:data;
+  const map=new Map(prior.map(ep=>[ep.id,{...ep}]));
+  let added=0,duplicates=0;
+  for(const ep of batch){
+    if(!map.has(ep.id))map.set(ep.id,{...ep,clips:[]});
+    const r=mergeClips(map.get(ep.id),ep.clips);
+    added+=r.added;duplicates+=r.repeated;
+  }
+  const merged=[...map.values()];
+  ensureSize(merged);
+  const done=()=>newData(merged,'已导入 '+files.length+' 份笔记，新增 '+added+' 个片段，合并 '+duplicates+' 个重复时间段。可继续为节目添加字幕。');
+  if(demo&&dirty)modal('替换示例内容',[make('p','你改动过示例，请先保存需要保留的内容。导入将替换当前示例。')],'导入笔记',done);
+  else done();
+});
+fileAction('subFile','attach',async ([file])=>{
+  if(!/\.(srt|vtt)$/i.test(file.name))fail('只支持 SRT 和 WebVTT 文件。');
+  const {cues,skipped}=readSubs(await readFile(file));
+  const choice=make('select');choice.setAttribute('aria-label','对应节目');
+  if(!demo)for(const ep of data)choice.append(new Option(ep.title+' · '+ep.platform,ep.id));
+  choice.append(new Option('新建为本地节目','new'));
+  if(!demo&&scope)choice.value=scope;
+  else if(!demo&&data.length>1){
+    const opt=new Option('请选择对应节目','');choice.prepend(opt);choice.value='';
+  }
+  const label=make('label','对应节目');label.append(choice);
+  const desc=make('p','','small');
+  const offset=field('字幕偏移量（秒）','number','0');
+  Object.assign(offset.n,{min:'-3600',max:'3600',step:'0.001',required:true});
+  function explain(){
+    const target=data.find(x=>x.id===choice.value);
+    offset.n.value=(target?.offset||0)/1000;
+    desc.textContent=target?.cues.length?'该节目已有字幕。确认后只替换当前工作区中的字幕，笔记时间不变。':
+      demo?'导入会替换示例，开始一份新工作区。':'正数让字幕晚出现。之后也可在节目侧栏调整。';
+    $('accept').textContent=target?.cues.length?'确认替换字幕':'导入字幕';
+  }
+  choice.onchange=explain;
+  modal('添加字幕',[make('p',file.name+' · '+cues.length+' 条有效字幕'+(skipped?'，跳过 '+skipped+' 个无效区块':'')),
+    make('p','首句　'+cues[0].text.slice(0,180),'small'),label,offset.box,desc],'导入字幕',()=>{
+    if(!choice.value)fail('请先选择对应节目，或新建本地节目。');
+    const target=data.find(x=>x.id===choice.value);
+    const ep=target?{...target}:episode(file.name.replace(/\.(srt|vtt)$/i,''));
+    ep.offset=offsetMs(offset.n.value);ep.cues=cues;
+    const next=demo?[ep]:target?data.map(x=>x===target?ep:x):[...data,ep];
+    ensureSize(next);
+    data=next;demo=false;dirty=true;scope=ep.id;
+    $('q').value='';$('miss').checked=false;mode(ep.clips.length?'clips':'subs');
+    msg('已添加 '+cues.length+' 条字幕。'+(ep.clips.length?'请核对匹配结果，必要时调整偏移量。':'可以搜索原文，点「摘录」写下笔记。'));
+  });
+  explain();
+});
+$('save').onclick=()=>{
+  try{
+    ensureSize(data);
+    download('片段工作区-'+new Date().toISOString().slice(0,10)+'.json',snapshot(data),'application/json');
+    msg('已生成工作区文件，包含全部节目的笔记和已导入的字幕。请妥善保存。');
+  }catch(err){msg(err.message,true);}
+};
+$('export').onclick=()=>{
+  if(view!=='clips')return;
+  try{
+    const matches=inputList();
+    if(!matches.length)return;
+    if(matches.some(r=>r.quote.length>30000))fail('有片段的字幕原文超过 3 万字，请缩短时间范围再导出。');
+    const md=writeMarkdown(matches);
+    if(new Blob([md]).size>LIMIT.bytes)fail('导出超过 16 MB，请选择单个节目或搜索筛选后分批导出。');
+    download('片段摘录-'+matches.length+'条.md',md,'text/markdown');
+    msg('已生成 '+matches.length+' 条笔记的 Markdown，包含当前筛选结果。保存完整字幕和校准设置请另存工作区。');
+  }catch(err){msg(err.message,true);}
+};
+$('help').onclick=()=>modal('如何使用片段笔记台',[
+  '已有笔记时，在 B 站或小宇宙单集页用「留一段」导出 Markdown，然后批量导入。相同节目和起止时间会合并，分 P 分开保留。',
+  '点击「添加字幕」，选择本地 UTF-8 编码的 SRT 或 WebVTT 文件，并指定节目。也可直接从字幕开始，不需要先安装脚本。',
+  '点击节目可校准偏移。如果画面 20 秒的台词出现在字幕 22 秒，请填 -2。重叠的字幕按整句展示，时间戳保留整秒。',
+  '在「字幕全文」里搜索，点「摘录」添加笔记。切回「片段笔记」再导出。Markdown 包含当前筛选的所有结果，工作区 JSON 包含全部数据。',
+  '只在点「回听」时才会打开原网站。要跳回原片段，需要已安装「留一段」脚本，并手动播放对应节目。本工具不下载音视频或生成字幕。',
+  '当前页不上传或自动保存文件。每次最多 30 份文件、共 16 MB。工作区上限为 150 个节目、1 万个片段和 6 万条字幕。'
+].map(s=>make('p',s)),'知道了',()=>{});
+sample();render();</script>
+</body></html>
